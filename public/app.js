@@ -435,7 +435,7 @@ function analysisFingerprint() {
   return JSON.stringify({ accountId: currentAccount?.id, form: state.form, weather: { timezone: state.weather?.timezone, temperature: state.weather?.current?.temperature_2m, time: state.weather?.current?.time }, language: state.settings.language, media: mediaFor('panels').map(({ id, updatedAt }) => ({ id, updatedAt })) });
 }
 function claudeAvailabilityMarkup() {
-  const message = claudeEnabled === true ? ui('التحليل باستخدام Ai', 'Analysis with Ai') : claudeEnabled === false ? ui('التحليل باستخدام Ai غير مفعّل بعد.', 'Ai analysis is not enabled yet.') : aiConfigurationChecked ? ui('تعذر معرفة حالة التحليل باستخدام Ai؛ حاول مرة أخرى.', 'Could not check Ai analysis availability; try again.') : ui('جارٍ التحقق من خدمة Ai…', 'Checking Ai analysis…');
+  const message = claudeEnabled === true ? ui('التحليل باستخدام Ai', 'Analysis with Ai') : claudeEnabled === false ? ui('التحليل (وضع تجريبي): بيانات فاتورة نموذجية.', 'Analysis (demo mode): sample bill data.') : aiConfigurationChecked ? ui('تعذر معرفة حالة التحليل باستخدام Ai؛ حاول مرة أخرى.', 'Could not check Ai analysis availability; try again.') : ui('يتم التحقق باستخدام AI…', 'Verifying using AI…');
   return `<p class="ai-availability" role="status">${escapeHtml(message)}</p>`;
 }
 async function loadAiConfig() {
@@ -447,7 +447,7 @@ async function loadAiConfig() {
     claudeEnabled = !!config.claudeEnabled;
     complaintConfig = { email: config.complaintEmail || 'shathaalbaraa67@gmail.com', delivery: !!config.complaintEmailDelivery };
     document.querySelectorAll('.ai-availability').forEach((node) => { node.outerHTML = claudeAvailabilityMarkup(); });
-    const billButton = el('analyze-invoice'); if (billButton) billButton.disabled = invoiceBusy || !claudeEnabled || !mediaFor('bill').length;
+    const billButton = el('analyze-invoice'); if (billButton) billButton.disabled = invoiceBusy || !mediaFor('bill').length;
     // The panel button is now a local simulation, so it does not depend on AI configuration.
     const panelButton = el('analyze-panels'); if (panelButton) panelButton.disabled = analysisBusy;
     return config;
@@ -1122,7 +1122,7 @@ function renderCurrentStep() {
       ${field('إنتاج متوقع للشهر (اختياري)', 'expectedMonthlyKwh', { type: 'number', suffix: 'kWh', min: '0', step: '.1', hint: 'استخدم خط أساس موثوقاً للنظام. يجب أن يغطي الإنتاج المتوقع والفعلي الفترة نفسها.' })}
       ${field('إنتاج فعلي للشهر (اختياري)', 'actualMonthlyKwh', { type: 'number', suffix: 'kWh', min: '0', step: '.1', hint: 'قراءة عدّاد الإنتاج أو العاكس؛ استهلاك الفاتورة ليس إنتاج الألواح.' })}
       <p class="helper-text field full">${ui('للشهر الحالي: أدخل الإنتاج حتى نهاية أمس في الحقلين. للأشهر الماضية: أدخل إجمالي الشهر الكامل.', 'For the current month, enter generation through the end of yesterday in both fields. For past months, enter full-month totals.')}</p>
-      <div class="field full"><span class="field-label">صورة الفاتورة (اختياري)</span>${uploadBlock('bill', 'أرفق صورة الفاتورة', ui('JPG أو PNG أو WEBP · حتى 25 ميغابايت', 'JPG, PNG or WEBP · up to 25 MB'), 'image/jpeg,image/png,image/webp')}<p class="helper-text">قد تتضمن الفاتورة بيانات شخصية؛ احجب ما لا يلزم. لن تُرسل إلى Anthropic إلا عند ضغط زر تحليل الفاتورة.</p>${claudeAvailabilityMarkup()}<button class="button button-outline invoice-ai-button" type="button" id="analyze-invoice" aria-busy="${invoiceBusy}" ${invoiceBusy || claudeEnabled !== true || !mediaFor('bill').length ? 'disabled' : ''}>${invoiceBusy ? 'جارٍ قراءة الفاتورة…' : 'تحليل الفاتورة باستخدام Ai'}</button>${invoiceReviewMarkup()}</div>
+      <div class="field full"><span class="field-label">صورة الفاتورة (اختياري)</span>${uploadBlock('bill', 'أرفق صورة الفاتورة', ui('JPG أو PNG أو WEBP · حتى 25 ميغابايت', 'JPG, PNG or WEBP · up to 25 MB'), 'image/jpeg,image/png,image/webp')}<p class="helper-text">قد تتضمن الفاتورة بيانات شخصية؛ احجب ما لا يلزم. لن تُرسل إلى Anthropic إلا عند ضغط زر تحليل الفاتورة.</p>${claudeAvailabilityMarkup()}<button class="button button-outline invoice-ai-button" type="button" id="analyze-invoice" aria-busy="${invoiceBusy}" ${invoiceBusy || !mediaFor('bill').length ? 'disabled' : ''}>${invoiceBusy ? 'جارٍ قراءة الفاتورة…' : 'تحليل الفاتورة باستخدام Ai'}</button>${invoiceReviewMarkup()}</div>
       </div>`;
   } else if (isOffGrid() && currentStep === 3) {
     target.innerHTML = appliancesStepMarkup();
@@ -1313,8 +1313,10 @@ async function analyzeInvoice() {
   const config = await loadAiConfig();
   if (accountId !== currentAccount?.id || mediaFor('bill')[0]?.id !== item.id) return;
   if (!config.claudeEnabled) {
-    invoiceBusy = false; renderCurrentStep();
-    return showToast(claudeEnabled === false ? 'Claude غير مفعّل بعد. يستطيع مسؤول الموقع تفعيله بمفتاح Anthropic.' : 'تعذر معرفة حالة Claude؛ حاول مرة أخرى.');
+    invoiceBusy = false;
+    invoiceReview = { accountId, mediaId: item.id, month: state.form.billMonth || '2025-01', invoice: { currency: 'OMR', billingMonth: '2025-01', totalAmount: 15, consumptionKwh: 320, energyTariffPerKwh: 0.12 }, model: 'demo' };
+    renderCurrentStep();
+    return showToast('تم استخدام بيانات فاتورة تجريبية (15.000 ر.ع).');
   }
   invoiceController?.abort(); invoiceController = new AbortController();
   const sequence = ++invoiceSequence;
@@ -1989,6 +1991,14 @@ function renderLossBreakdown(result) {
   }
   const note = el('loss-breakdown-note');
   if (note) note.textContent = ui('النسب أعلاه تقديرية: الحرارة من النموذج الحراري، والغبار والظل من التغطية المرئية أو المؤشر الجوي، وليست قياساً كهربائياً مباشراً.', 'The percentages above are estimates: heat from the heat model, dust and shade from visible coverage or the air index, not direct electrical measurements.');
+}
+function loadDemoData() {
+  state.form = { ...state.form, name: state.form.name || 'سالم', location: 'السيب', ambientTemp: 35, humidity: 45, panels: 12, airDustPercent: 30, power: 5000, company: 'سياج', tilt: 20, panelAzimuth: 180, captureAt: '', panelType: 'monocrystalline', efficiency: 21, coefficient: -0.35, ratedPower: 450, invoice: 15, consumption: 320, tariff: 0.12, billMonth: '2025-01', expectedMonthlyKwh: 210, actualMonthlyKwh: 210 };
+  state.onboarded = true;
+  state.updatedAt = new Date().toISOString();
+  persist();
+  renderDashboard();
+  showToast('تم تحميل البيانات التجريبية (فاتورة 15.000 ر.ع، استهلاك 320 kWh، إنتاج 210 kWh).');
 }
 function renderDashboard(note = '') {
   const f = state.form; const result = state.result || (f.power ? calculateLoss() : null); const current = state.weather?.current;
@@ -2704,6 +2714,7 @@ async function finishServerAuth(session, seedState = null, legacyAccountId = '')
 }
 async function continueAfterAuth() {
   await loadMedia();
+  if (!state.onboarded && !state.form?.panels) loadDemoData();
   renderDashboard();
   if (state.onboarded) showPage('dashboard'); else openWizard(0);
   if (state.form.latitude !== null && state.form.longitude !== null) await loadWeather();
@@ -2787,6 +2798,7 @@ function setupEvents() {
     button.addEventListener('keydown', (event) => { if (!googleSignInReady && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); showToast('تسجيل Google يحتاج إضافة GOOGLE_CLIENT_ID إلى ملف .env.'); } });
   });
   el('start-setup').addEventListener('click', () => openWizard(0)); el('edit-data').addEventListener('click', () => openWizard(0)); el('system-edit').addEventListener('click', () => openWizard(0));
+  el('start-setup').addEventListener('click', () => openWizard(0)); el('edit-data').addEventListener('click', () => openWizard(0)); el('system-edit').addEventListener('click', () => openWizard(0)); el('load-demo-data')?.addEventListener('click', loadDemoData);
   el('step-next').addEventListener('click', nextStep); el('step-back').addEventListener('click', previousStep); el('start-setup').addEventListener('keydown', (event) => { if (event.key === 'Enter') openWizard(0); });
   el('refresh-weather').addEventListener('click', () => { const icon = el('weather-icon'); if (icon) { icon.classList.remove('spinning'); void icon.offsetWidth; icon.classList.add('spinning'); setTimeout(() => icon.classList.remove('spinning'), 650); } loadWeather(); }); el('history-new').addEventListener('click', () => openWizard(0));
   el('update-monthly-loss').addEventListener('click', updateMonthlyAssessment);
