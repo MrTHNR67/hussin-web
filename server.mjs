@@ -38,7 +38,15 @@ app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(securityHeaders);
 app.use(express.json({ limit: '18mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+// Serve the app shell and its scripts without long-lived browser caching so a
+// fresh deploy is visible on the next load. The HTML must always be re-fetched;
+// JS/CSS may be stored but have to revalidate against the server ETag.
+app.use(express.static(path.join(__dirname, 'public'), {
+  setHeaders(res, filePath) {
+    if (/\.html?$/i.test(filePath)) res.setHeader('Cache-Control', 'no-store');
+    else if (/\.(?:js|css|mjs|json|webmanifest)$/i.test(filePath)) res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+  },
+}));
 
 // --- Liveness / readiness probes (used by the load balancer) -----------------
 app.get('/healthz', (_req, res) => {
