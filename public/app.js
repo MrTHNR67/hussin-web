@@ -388,6 +388,8 @@ if (typeof window !== 'undefined' && window.fetch) {
 
 // ---------- شاشة التحميل عند تأخر الخادم ----------
 let bootstrapSettled = false;
+let authMode = 'login';
+let googleSignInReady = false;
 let introActive = false;
 let loadingSlowTimer = null;
 function showLoadingScreen(title, note) {
@@ -2563,35 +2565,126 @@ function clearGuestIdentity() {
   renderAuth(); syncHeader(); showPage('auth');
 }
 function renderAuth() {
-  const profile = readGuestProfile();
-  if (el('guest-name') && !state.user) {
-    el('guest-name').value = profile.name || '';
-    el('guest-tribe').value = profile.tribe || '';
+  const loggedIn = !!state.user;
+  el('auth-profile').hidden = !loggedIn;
+  el('auth-tabs').hidden = loggedIn;
+  el('login-form').hidden = loggedIn || authMode !== 'login';
+  el('signup-form').hidden = loggedIn || authMode !== 'signup';
+  if (loggedIn) {
+    el('profile-name').textContent = state.user.username || state.user.name || state.user.email;
+    el('profile-email').textContent = state.user.email;
   }
   applyLanguage();
 }
-async function handleGuestSubmit(event) {
-  event.preventDefault();
-  const name = el('guest-name').value.trim();
-  const tribe = el('guest-tribe').value.trim();
-  if (!name || !tribe) return showToast('أدخل الاسم والقبيلة.');
-  const button = el('guest-form')?.querySelector('button[type="submit"]');
-  button.disabled = true;
-  try {
-    const response = await fetch('/api/auth/guest', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, tribe }),
+function setAuthMode(mode) {
+  authMode = mode;
+  el('login-form').hidden = mode !== 'login' || !!state.user;
+  el('signup-form').hidden = mode !== 'signup' || !!state.user;
+  el('auth-tab-login').classList.toggle('active', mode === 'login');
+  el('auth-tab-signup').classList.toggle('active', mode === 'signup');
+  applyLanguage();
+}
+
+function renderGoogleButtons() {
+  if (!googleSignInReady || !window.google?.accounts?.id) return;
+  document.querySelectorAll('[data-google-signin]').forEach((container) => {
+    container.replaceChildren();
+    const width = Math.max(220, Math.min(360, Math.floor(container.getBoundingClientRect().width || 360)));
+    window.google.accounts.id.renderButton(container, {
+      type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular',
+      width, locale: state.settings.language === 'en' ? 'en' : 'ar',
     });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'تعذر بدء التجربة.');
-    localStorage.setItem(GUEST_TOKEN_KEY, data.token || '1');
-    localStorage.setItem(GUEST_PROFILE_KEY, JSON.stringify({ name, tribe }));
-    await finishServerAuth(data, state);
-    showToast(`أهلاً ${name}، ${ui('بدأنا التجربة', 'the experience has started')}`);
-    await continueAfterAuth();
-  } catch (error) {
-    showToast(error.message || 'تعذر بدء التجربة.');
-  } finally { button.disabled = false; }
+  });
+}
+
+async function handleGoogleCredential(response) {
+  try {
+    const verification = await fetch('/api/auth/google', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: response?.credential || '' }),
+    });
+    const data = await verification.json();
+    if (!verification.ok) throw new Error(data.error || 'تعذر التحقق من حساب Google.');
+    const legacy = readAccounts().find((item) => item.email === data.user?.email);
+    const seedState = legacy ? loadState(accountStorageKey(legacy.id)) : null;
+    await finishServerAuth(data, seedState, legacy?.id); showToast('تم تسجيل الدخول باستخدام Google ومزامنة بياناتك.'); await continueAfterAuth();
+  } catch (error) { showToast(error.message || 'تعذر تسجيل الدخول باستخدام Google.'); }
+}
+
+async function initializeGoogleButtons() {
+  try {
+    const config = await loadAiConfig();
+    if (!config.googleClientId) return;
+    if (!window.google?.accounts?.id) {
+      await new Promise((resolve) => {
+        const script = document.querySelector('script[src*="accounts.google.com/gsi/client"]');
+        if (!script) return resolve();
+        script.addEventListener('load', resolve, { once: true });
+        script.addEventListener('error', resolve, { once: true });
+        setTimeout(resolve, 10000);
+      });
+    }
+    if (!window.google?.accounts?.id) return;
+    window.google.accounts.id.initialize({ client_id: config.googleClientId, callback: handleGoogleCredential, auto_select: false });
+    googleSignInReady = true;
+    renderGoogleButtons();
+  } catch { /* keep the local Google button fallback visible */ }
+}
+
+async function handleSignup(event) {
+  event.preventDefault();
+  const username = el('signup-username').value.trim();
+  const email = el('signup-email').value.trim().toLowerCase();
+  const phone = el('signup-phone').value.trim();
+  const phoneKey = normalizedPhone(phone);
+  const password = el('signup-password').value;
+  const confirmPassword = el('signup-confirm').value;
+  if (!/^[\p{L}\p{N}._-]{3,24}$/u.test(username)) return showToast('اسم المستخدم من 3 إلى 24 حرفاً أو رقماً، ويمكن استخدام النقطة والشرطة السفلية فقط.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast('أدخل بريداً إلكترونياً صالحاً.');
+  if (phoneKey.replace(/\D/g, '').length < 7) return showToast('أدخل رقم هاتف صالحاً.');
+  if (password.length < 8) return showToast('يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.');
+  if (password !== confirmPassword) return showToast('كلمتا المرور غير متطابقتين.');
+  try {
+    const response = await fetch('/api/auth/signup', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, phone, password }),
+    });
+    const session = await response.json();
+    if (!response.ok) throw new Error(session.error || 'تعذر إنشاء الحساب.');
+    await finishServerAuth(session, state); const signupDev = session?.user?.role === 'developer'; showToast(signupDev ? 'Welcome dev' : 'تم إنشاء الحساب وحفظه على الخادم.'); await continueAfterAuth();
+  } catch (error) { showToast(error.message || 'تعذر إنشاء الحساب.'); }
+}
+
+async function handleLogin(event) {
+  event.preventDefault();
+  const identifier = el('login-identifier').value.trim();
+  const password = el('login-password').value;
+  try {
+    const response = await fetch('/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier, password }),
+    });
+    let session = await response.json();
+    let seedState = null;
+    if (!response.ok && response.status === 401) {
+      const normalized = normalizedUsername(identifier);
+      const legacy = readAccounts().find((item) => item.email === identifier.toLowerCase() || item.phoneKey === normalizedPhone(identifier) || item.usernameKey === normalized);
+      if (legacy?.salt && legacy?.hash) {
+        const legacyHash = await passwordDigest(password, legacy.salt);
+        if (legacyHash !== legacy.hash) return showToast('كلمة المرور غير صحيحة.');
+        seedState = loadState(accountStorageKey(legacy.id));
+        const migration = await fetch('/api/auth/signup', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: legacy.username, email: legacy.email, phone: legacy.phone, password }),
+        });
+        session = await migration.json();
+        if (!migration.ok) throw new Error(session.error || 'تعذر نقل الحساب إلى الخادم.');
+      } else if (legacy && !legacy.salt) return showToast('هذا الحساب مرتبط بـ Google؛ تابع باستخدام Google.');
+      else throw new Error(session.error || 'لم نعثر على الحساب. أنشئ حساباً جديداً.');
+    } else if (!response.ok) throw new Error(session.error || 'تعذر تسجيل الدخول.');
+    const legacy = readAccounts().find((item) => item.email === identifier.toLowerCase() || item.phoneKey === normalizedPhone(identifier) || item.usernameKey === normalizedUsername(identifier));
+    await finishServerAuth(session, seedState, legacy?.id); const loginDev = session?.user?.role === 'developer'; showToast(loginDev ? 'Welcome dev' : 'تم تسجيل الدخول ومزامنة بياناتك.'); await continueAfterAuth();
+  } catch (error) { showToast(error.message || 'تعذر تسجيل الدخول.'); }
 }
 async function finishServerAuth(session, seedState = null, legacyAccountId = '') {
   resetAiRequests();
@@ -2660,10 +2753,39 @@ function setupEvents() {
   el('mobile-menu').addEventListener('click', () => document.body.classList.toggle('mobile-nav-open'));
   el('language-toggle').addEventListener('click', () => {
     state.settings.language = state.settings.language === 'en' ? 'ar' : 'en'; persist();
-    renderDashboard(); renderCurrentStep(); renderHistory(); renderSettings(); renderAuth(); showToast(state.settings.language === 'en' ? 'Language changed to English.' : 'تم تغيير اللغة إلى العربية.');
+    renderDashboard(); renderCurrentStep(); renderHistory(); renderSettings(); renderAuth(); renderGoogleButtons(); showToast(state.settings.language === 'en' ? 'Language changed to English.' : 'تم تغيير اللغة إلى العربية.');
    
   });
-  el('guest-form')?.addEventListener('submit', handleGuestSubmit);
+  el('auth-tab-login').addEventListener('click', () => setAuthMode('login'));
+  el('auth-tab-signup').addEventListener('click', () => setAuthMode('signup'));
+  el('show-signup').addEventListener('click', () => setAuthMode('signup'));
+  el('show-login').addEventListener('click', () => setAuthMode('login'));
+  el('login-form').addEventListener('submit', handleLogin);
+  el('signup-form').addEventListener('submit', handleSignup);
+  el('logout-button').addEventListener('click', async () => {
+    resetAiRequests();
+    const button = el('logout-button'); button.disabled = true;
+    try {
+      persist(); clearTimeout(panelSyncTimer); clearTimeout(accountSyncTimer);
+      await syncAccountState();
+      await syncPanelData();
+      const endpoint = (await getDevicePushSubscription())?.endpoint || '';
+      await disablePushNotifications();
+      const response = await authenticatedFetch('/api/auth/logout', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'تعذر تسجيل الخروج؛ حاول مرة أخرى.');
+      currentAccount = null; devicePushEnabled = false; devicePushStateKnown = true;
+      state = loadState(`${STORAGE_KEY}.guest`); media = []; currentStep = 0; authMode = 'login';
+      applyTheme(); showPage('auth'); renderAuth(); syncHeader(); showToast('تم تسجيل الخروج.');
+    } catch (error) { showToast(error.message || 'تعذر تسجيل الخروج؛ حاول مرة أخرى.'); }
+    finally { button.disabled = false; }
+  });
+  document.querySelectorAll('[data-google-signin]').forEach((button) => {
+    button.addEventListener('click', () => { if (!googleSignInReady) showToast('تسجيل Google يحتاج إضافة GOOGLE_CLIENT_ID إلى ملف .env.'); });
+    button.addEventListener('keydown', (event) => { if (!googleSignInReady && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); showToast('تسجيل Google يحتاج إضافة GOOGLE_CLIENT_ID إلى ملف .env.'); } });
+  });
   el('start-setup').addEventListener('click', () => openWizard(0)); el('edit-data').addEventListener('click', () => openWizard(0)); el('system-edit').addEventListener('click', () => openWizard(0));
   el('step-next').addEventListener('click', nextStep); el('step-back').addEventListener('click', previousStep); el('start-setup').addEventListener('keydown', (event) => { if (event.key === 'Enter') openWizard(0); });
   el('refresh-weather').addEventListener('click', () => { const icon = el('weather-icon'); if (icon) { icon.classList.remove('spinning'); void icon.offsetWidth; icon.classList.add('spinning'); setTimeout(() => icon.classList.remove('spinning'), 650); } loadWeather(); }); el('history-new').addEventListener('click', () => openWizard(0));
@@ -2779,27 +2901,18 @@ function init() {
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state: { ...state, user: null } }),
     }).catch(() => {});
   });
-  el('app-shell').hidden = true; el('intro').hidden = false; applyLanguage(); renderAuth(); playIntro(); loadAppSettings();
-  restoreGuestSession().catch(() => {}).finally(() => { bootstrapSettled = true; hideLoadingScreen(); });
+  el('app-shell').hidden = true; el('intro').hidden = false; applyLanguage(); renderAuth(); playIntro(); loadAppSettings(); initializeGoogleButtons();
+  restoreExistingSession().catch(() => {}).finally(() => { bootstrapSettled = true; hideLoadingScreen(); });
 }
-async function restoreGuestSession() {
-  // No local guest marker means this is a first visit; skip the session probe
-  // so a normal first load produces no failed request in the browser console.
-  if (!localStorage.getItem(GUEST_TOKEN_KEY)) { renderAuth(); return; }
+async function restoreExistingSession() {
   try {
     const response = await authenticatedFetch('/api/auth/session');
-    if (!response.ok) {
-      // Any failed session probe makes the local guest marker untrustworthy;
-      // clear it and return to the guest form rather than leaving a blank app.
-      clearGuestIdentity();
-      return;
-    }
+    if (!response.ok) return;
     const session = await response.json();
-    if (session.user?.role !== 'guest' && session.user?.role !== 'user') return clearGuestIdentity();
     const seed = localStorage.getItem(accountStorageKey(session.user.id)) ? loadState(accountStorageKey(session.user.id)) : null;
     await finishServerAuth(session, seed);
     await continueAfterAuth();
-  } catch { clearGuestIdentity(); }
+  } catch { /* show sign-in if the server cannot restore the session */ }
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('click', (event) => {

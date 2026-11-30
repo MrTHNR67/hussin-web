@@ -1341,3 +1341,21 @@ body.theme-stealth .panel { padding: 16px; }
 .helper-text { margin-top: 8px; margin-bottom: 4px; }
 .off-grid-panel .helper-text { margin-top: 10px; }
 .appliance-card { margin-bottom: 12px; }
+
+/* Auth (email + Google) */
+.auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.auth-tab { flex: 1; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); color: var(--ink); cursor: pointer; font-weight: 600; }
+.auth-tab.active { background: var(--orange); color: #fffaf3; border-color: var(--orange); }
+.auth-separator { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; margin: 6px 0; }
+.auth-separator::before, .auth-separator::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.google-button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: #ffffff; color: var(--ink); cursor: pointer; font-weight: 600; transition: background .2s ease, border-color .2s ease; }
+.google-button:hover { background: #f5f5f5; border-color: var(--orange); }
+.google-fallback { display: inline-flex; align-items: center; gap: 8px; }
+.google-mark { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #4285f4; color: #fff; font-weight: 700; font-size: 13px; }
+.auth-profile { text-align: center; padding: 16px; }
+
+/* Auth helpers */
+.auth-switch { margin: 2px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+.auth-switch button { background: none; border: none; padding: 0; color: var(--orange); font-weight: 700; cursor: pointer; text-decoration: underline; font: inherit; }
+.auth-switch button:hover { color: #dc4e21; }
+.profile-mark { width: 58px; height: 58px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; background: var(--orange); color: #fffaf3; font-size: 26px; box-shadow: 0 8px 18px rgba(201, 78, 36, .22); }
