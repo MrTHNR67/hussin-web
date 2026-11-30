@@ -1330,3 +1330,5 @@ body.theme-stealth .panel { padding: 16px; }
 .appliance-card-grid input { width: 100%; }
 .appliance-calc { margin-top: 8px; font-size: 13px; opacity: .8; }
 @media (max-width: 600px) { .appliance-card-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.off-grid-panel .metric-grid { grid-template-columns: repeat(2, 1fr); }

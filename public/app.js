@@ -2071,7 +2071,7 @@ function renderDashboard(note = '') {
         <div class="metric-card sand-card"><span class="metric-label">توفير متوقع</span><strong>${offGridSavings().toFixed(3)} ر.ع</strong></div>
       </div>
       <p class="helper-text">يمكن تشغيل ${canPowerCount()} جهاز (بناءً على الإنتاج اليومي ${producedDailyKwh().toFixed(1)} kWh).</p>
-      <p class="helper-text">عدد الأجهزة: ${(state.form.appliances || []).length}</p>`;
+      `;
   }
   const editLoads = el('edit-loads');
   if (editLoads) editLoads.onclick = () => openWizard(isOffGrid() ? 3 : 2);
