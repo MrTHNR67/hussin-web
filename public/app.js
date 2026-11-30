@@ -1,12 +1,26 @@
 const STORAGE_KEY = 'siyaj.solarGuardian.v1';
 const DB_NAME = 'siyaj-local-media';
 const DB_STORE = 'attachments';
-const STEPS = [
-  { title: 'بيانات البيئة والموقع', short: 'البيئة والموقع', description: 'أخبرنا عن موقع النظام والظروف المحيطة بالألواح.' },
-  { title: 'بيانات الألواح', short: 'الألواح', description: 'أضف معلومات الألواح وأرفق صورة أو مقطعاً قصيراً لفحصها بصرياً.' },
-  { title: 'فاتورة الكهرباء', short: 'الفاتورة', description: 'تساعدنا بيانات الفاتورة على تقدير قيمة الطاقة التي قد تفقدها.' },
-  { title: 'تأكيد البيانات', short: 'التأكيد', description: 'راجع ملخص المعلومات قبل أن يبدأ سياج بتحليل نظامك.' },
-];
+let STEPS = [];
+function isOffGrid() { return state?.form?.systemType === 'off-grid'; }
+function applyWizardSteps() {
+  const onGridSteps = [
+    { title: 'بيانات البيئة والموقع', short: 'البيئة والموقع', description: 'أخبرنا عن موقع النظام والظروف المحيطة بالألواح.' },
+    { title: 'بيانات الألواح', short: 'الألواح', description: 'أضف معلومات الألواح وأرفق صورة أو مقطعاً قصيراً لفحصها بصرياً.' },
+    { title: 'فاتورة الكهرباء', short: 'الفاتورة', description: 'تساعدنا بيانات الفاتورة على تقدير قيمة الطاقة التي قد تفقدها.' },
+    { title: 'تأكيد البيانات', short: 'التأكيد', description: 'راجع ملخص المعلومات قبل أن يبدأ سياج بتحليل نظامك.' },
+  ];
+  const offGridSteps = [
+    { title: 'بيانات البيئة والموقع', short: 'البيئة والموقع', description: 'أخبرنا عن موقع النظام والظروف المحيطة بالألواح.' },
+    { title: 'بيانات الألواح', short: 'الألواح', description: 'أضف معلومات الألواح وأرفق صورة أو مقطعاً قصيراً لفحصها بصرياً.' },
+    { title: 'فاتورة الكهرباء (تعرفة)', short: 'الفاتورة', description: 'تساعدنا التعرفة على تقدير التوفير. (اختياري للمستقل)' },
+    { title: 'الأحمال / الأجهزة', short: 'الأحمال', description: 'أضف الأجهزة التي تخطط لتشغيلها بالطاقة الشمسية.' },
+    { title: 'تأكيد البيانات', short: 'التأكيد', description: 'راجع ملخص المعلومات قبل أن يبدأ سياج بتحليل نظامك.' },
+  ];
+  STEPS = isOffGrid() ? offGridSteps : onGridSteps;
+  if (typeof currentStep === 'number' && currentStep > STEPS.length - 1) currentStep = STEPS.length - 1;
+  if (currentStep < 0) currentStep = 0;
+}
 // Search aliases support familiar spellings; free text also accepts unlisted and legacy brands.
 const PANEL_MANUFACTURERS = [
   ['Sheida Solar', ['Sheida', 'شيدا', 'شيدة']],
@@ -313,7 +327,7 @@ const ORIGINAL_TEXT = new WeakMap();
 const ORIGINAL_ATTRIBUTES = new WeakMap();
 const TRANSLATION_KEYS = Object.keys(TRANSLATIONS).sort((a, b) => b.length - a.length);
 const DEFAULT_STATE = {
-  form: { name: '', ambientTemp: '', ambientTempManual: false, humidity: '', humidityManual: false, panels: '', dust: null, dustManual: false, airDustPercent: null, airDustManual: false, weatherCode: null, location: '', latitude: null, longitude: null, power: '', brand: '', company: '', lastMaintenanceAt: '', tilt: '', panelAzimuth: '', captureAt: '', panelType: 'monocrystalline', efficiency: '', coefficient: '-0.35', ratedPower: '', invoice: '', consumption: '', tariff: '', expectedMonthlyKwh: '', actualMonthlyKwh: '', billMonth: new Date().toISOString().slice(0, 7) },
+  form: { name: '', ambientTemp: '', ambientTempManual: false, humidity: '', humidityManual: false, panels: '', dust: null, dustManual: false, airDustPercent: null, airDustManual: false, weatherCode: null, location: '', latitude: null, longitude: null, power: '', brand: '', company: '', lastMaintenanceAt: '', tilt: '', panelAzimuth: '', captureAt: '', panelType: 'monocrystalline', efficiency: '', coefficient: '-0.35', ratedPower: '', systemType: 'on-grid', appliances: [], invoice: '', consumption: '', tariff: '', expectedMonthlyKwh: '', actualMonthlyKwh: '', billMonth: new Date().toISOString().slice(0, 7) },
   settings: { notifications: false, dark: false, sound: false, language: 'ar' },
   weather: null, ai: null, aiLanguage: null, aiModel: null, solarContext: null, monthlyLoss: null, result: null, history: [], complaints: [], onboarded: false, updatedAt: null, user: null,
   lastCleanedAt: null, tiltWarningSeenFor: null,
@@ -323,6 +337,7 @@ let currentAccount = null;
 let state = loadState(`${STORAGE_KEY}.guest`);
 let media = [];
 let currentStep = 0;
+applyWizardSteps();
 let toastTimer;
 let panelSyncTimer;
 let accountSyncTimer;
@@ -447,6 +462,8 @@ function normalizeState(saved) {
   const normalized = saved ? { ...structuredClone(DEFAULT_STATE), ...saved, form: { ...DEFAULT_STATE.form, ...(saved.form || {}) }, settings: { ...DEFAULT_STATE.settings, ...(saved.settings || {}) }, history: saved.history || [] } : structuredClone(DEFAULT_STATE);
   if (normalized.ai && !Object.hasOwn(normalized.ai, 'dustCoveragePercent')) { normalized.ai = null; normalized.aiLanguage = null; normalized.aiModel = null; }
   normalized.weatherPrefill = { ...DEFAULT_STATE.weatherPrefill, ...(saved?.weatherPrefill || {}) };
+  if (normalized.form.systemType !== 'on-grid' && normalized.form.systemType !== 'off-grid') normalized.form.systemType = 'on-grid';
+if (!Array.isArray(normalized.form.appliances)) normalized.form.appliances = [];
   // Old panel-dust estimates must not become readings of airborne dust.
   if (saved && !Object.hasOwn(saved.form || {}, 'airDustPercent')) {
     normalized.form.airDustPercent = airborneDustReading(normalized.weather)?.percent ?? null;
@@ -923,6 +940,7 @@ function saveFormField(target) {
   }
   if (key === 'tilt' && String(state.form.tilt) !== String(target.value)) state.tiltWarningSeenFor = null;
   state.form[key] = value;
+  if (key === 'systemType') { applyWizardSteps(); currentStep = 0; }
   if (key === 'ambientTemp') state.form.ambientTempManual = true;
   if (key === 'humidity') state.form.humidityManual = true;
   if (key === 'dust') state.form.dustManual = true;
@@ -943,7 +961,7 @@ function saveFormField(target) {
   if (target.type === 'range') {
     const output = document.querySelector(`[data-output="${key}"]`); if (output) output.textContent = `${target.value}%`;
   }
-  if (currentStep === 3) renderCurrentStep();
+  if (currentStep === STEPS.length - 1 || (isOffGrid() && currentStep === 3)) renderCurrentStep();
 }
 function field(label, key, options = {}) {
   const { type = 'text', placeholder = '', suffix = '', hint = '', min, max, step, required = false, full = false, value } = options;
@@ -1036,7 +1054,7 @@ function renderRail() {
   el('step-back').disabled = currentStep === 0;
   el('step-back').style.opacity = currentStep === 0 ? '.45' : '1';
   el('step-next').innerHTML = currentStep === STEPS.length - 1 ? 'حفظ البيانات <span>✓</span>' : 'التالي <span>←</span>';
-  el('form-hint').textContent = currentStep === 3 ? 'تقديرات سياج إرشادية' : 'تستغرق أقل من دقيقتين';
+  el('form-hint').textContent = currentStep === STEPS.length - 1 ? 'تقديرات سياج إرشادية' : 'تستغرق أقل من دقيقتين';
   const progress = el('wizard-progress-fill');
   if (progress) progress.style.width = `${Math.round(((currentStep + 1) / STEPS.length) * 100)}%`;
 }
@@ -1087,6 +1105,7 @@ function renderCurrentStep() {
       <div class="field full"><button class="text-button" type="button" id="capture-now">${ui('استخدام الوقت الحالي إذا صوّرت الآن', 'Use the current time if you filmed just now')}</button></div>
       <div id="tilt-warning-slot" class="field full">${tiltWarningMarkup()}</div>
       ${selectField('نوع الألواح', 'panelType', [['monocrystalline', 'أحادية البلورة'], ['polycrystalline', 'متعددة البلورات'], ['thin-film', 'أغشية رقيقة'], ['unknown', 'غير معروف']])}
+       ${selectField('نوع النظام', 'systemType', [['on-grid', 'مرتبط بالشبكة (On-Grid)'], ['off-grid', 'مستقل (Off-Grid)']])}
       ${field('كفاءة اللوح (اختياري)', 'efficiency', { type: 'number', suffix: '%', placeholder: '21', min: '1', max: '40', step: '.1' })}
       ${field('معامل الحرارة (اختياري)', 'coefficient', { type: 'number', suffix: '%/°م', placeholder: '-0.35', step: '.01', hint: 'غالباً بين ‎-0.25 و‎-0.50 لكل درجة.' })}
       ${field('قدرة اللوح الواحد (اختياري)', 'ratedPower', { type: 'number', suffix: 'واط', placeholder: '450', min: '1' })}
@@ -1103,12 +1122,14 @@ function renderCurrentStep() {
       <p class="helper-text field full">${ui('للشهر الحالي: أدخل الإنتاج حتى نهاية أمس في الحقلين. للأشهر الماضية: أدخل إجمالي الشهر الكامل.', 'For the current month, enter generation through the end of yesterday in both fields. For past months, enter full-month totals.')}</p>
       <div class="field full"><span class="field-label">صورة الفاتورة (اختياري)</span>${uploadBlock('bill', 'أرفق صورة الفاتورة', ui('JPG أو PNG أو WEBP · حتى 25 ميغابايت', 'JPG, PNG or WEBP · up to 25 MB'), 'image/jpeg,image/png,image/webp')}<p class="helper-text">قد تتضمن الفاتورة بيانات شخصية؛ احجب ما لا يلزم. لن تُرسل إلى Anthropic إلا عند ضغط زر تحليل الفاتورة.</p>${claudeAvailabilityMarkup()}<button class="button button-outline invoice-ai-button" type="button" id="analyze-invoice" aria-busy="${invoiceBusy}" ${invoiceBusy || claudeEnabled !== true || !mediaFor('bill').length ? 'disabled' : ''}>${invoiceBusy ? 'جارٍ قراءة الفاتورة…' : 'تحليل الفاتورة باستخدام Ai'}</button>${invoiceReviewMarkup()}</div>
       </div>`;
+  } else if (isOffGrid() && currentStep === 3) {
+    target.innerHTML = appliancesStepMarkup();
   } else {
     const f = state.form; const attachments = mediaFor('panels').length;
     const reviewLocale = state.settings.language === 'en' ? 'en-OM' : 'ar-OM';
     const reviewMaintenance = parseIsoDate(f.lastMaintenanceAt);
-    const summary = [['اسم صاحب النظام', f.name || '—'], ['الموقع', f.location || 'غير محدد'], ['عدد الألواح', f.panels ? `${f.panels} لوح` : '—'], ['القدرة الإجمالية', f.power ? `${f.power} واط` : '—'], ['النوع', ({ monocrystalline: 'أحادية البلورة', polycrystalline: 'متعددة البلورات', 'thin-film': 'أغشية رقيقة', unknown: 'غير معروف' })[f.panelType]], ['شركة الألواح', f.company || '—'], ['آخر صيانة', reviewMaintenance ? maintenanceDateLabel(reviewMaintenance, reviewLocale) : 'لم تُسجل'], ['الفاتورة الشهرية', f.invoice ? `${f.invoice} ر.ع` : 'لم تُضف'], ['شهر الفاتورة', f.billMonth || '—'], ['المرفقات', attachments ? `${attachments} ملف للألواح` : 'لا توجد صورة/فيديو']];
-    target.innerHTML = `<h2 class="step-title">${STEPS[3].title}</h2><p class="step-description">${STEPS[3].description}</p><div class="confirmation-grid">${summary.map(([label, value]) => `<div class="confirm-card"><small>${label}</small><b>${escapeHtml(value)}</b></div>`).join('')}</div><div class="confirmation-callout">${ui('حفظ البيانات يحسب تقدير الإدخالات والشهر. يمكنك بعد الحفظ طلب قراءة تقديرية من الزر المخصص في الرئيسية، وهي تعمل محلياً في المتصفح. نسبة التغطية المرئية لا تساوي نسبة خسارة الطاقة؛ حساب خسارة الشهر يحتاج إنتاجاً فعلياً وخط أساس متوقعاً أو تقديراً من طقس الفترة.', 'Saving details calculates the input estimate and monthly assessment. After saving, use the button on the home page for an estimated panel reading that runs locally in the browser. Visible coverage is not energy loss; monthly losses need actual generation and an expected baseline or a period weather model.')} ${attachments ? 'تبقى الصور واللقطات على هذا الجهاز، ولا تُرسل إلى أي خدمة.' : 'أضف صورة للألواح في الخطوة السابقة لتفعيل القراءة التقديرية.'}</div>`;
+    const summary = [['اسم صاحب النظام', f.name || '—'], ['الموقع', f.location || 'غير محدد'], ['عدد الألواح', f.panels ? `${f.panels} لوح` : '—'], ['القدرة الإجمالية', f.power ? `${f.power} واط` : '—'], ['النوع', ({ monocrystalline: 'أحادية البلورة', polycrystalline: 'متعددة البلورات', 'thin-film': 'أغشية رقيقة', unknown: 'غير معروف' })[f.panelType]], ['نوع النظام', f.systemType === 'off-grid' ? 'مستقل (Off-Grid)' : 'مرتبط بالشبكة (On-Grid)'], ['عدد الأجهزة (مستقل)', `${(f.appliances || []).length}`], ['شركة الألواح', f.company || '—'], ['آخر صيانة', reviewMaintenance ? maintenanceDateLabel(reviewMaintenance, reviewLocale) : 'لم تُسجل'], ['الفاتورة الشهرية', f.invoice ? `${f.invoice} ر.ع` : 'لم تُضف'], ['شهر الفاتورة', f.billMonth || '—'], ['المرفقات', attachments ? `${attachments} ملف للألواح` : 'لا توجد صورة/فيديو']];
+    target.innerHTML = `<h2 class="step-title">${STEPS[currentStep].title}</h2><p class="step-description">${STEPS[currentStep].description}</p><div class="confirmation-grid">${summary.map(([label, value]) => `<div class="confirm-card"><small>${label}</small><b>${escapeHtml(value)}</b></div>`).join('')}</div><div class="confirmation-callout">${ui('حفظ البيانات يحسب تقدير الإدخالات والشهر. يمكنك بعد الحفظ طلب قراءة تقديرية من الزر المخصص في الرئيسية، وهي تعمل محلياً في المتصفح. نسبة التغطية المرئية لا تساوي نسبة خسارة الطاقة؛ حساب خسارة الشهر يحتاج إنتاجاً فعلياً وخط أساس متوقعاً أو تقديراً من طقس الفترة.', 'Saving details calculates the input estimate and monthly assessment. After saving, use the button on the home page for an estimated panel reading that runs locally in the browser. Visible coverage is not energy loss; monthly losses need actual generation and an expected baseline or a period weather model.')} ${attachments ? 'تبقى الصور واللقطات على هذا الجهاز، ولا تُرسل إلى أي خدمة.' : 'أضف صورة للألواح في الخطوة السابقة لتفعيل القراءة التقديرية.'}</div>`;
   }
   target.querySelectorAll('[data-field]').forEach((input) => input.addEventListener('input', () => saveFormField(input)));
   target.querySelectorAll('[data-field]').forEach((input) => input.addEventListener('change', () => saveFormField(input)));
@@ -1129,6 +1150,7 @@ function renderCurrentStep() {
   });
   applyLanguage();
   bindManufacturerPicker();
+  if (isOffGrid() && currentStep === 3) bindAppliancesStep();
 }
 function openWizard(step = 0) {
   currentStep = step; showPage('wizard'); renderCurrentStep(); window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1206,11 +1228,20 @@ function validateStep() {
   if (currentStep === 2 && !/^\d{4}-\d{2}$/.test(f.billMonth || '')) return invalid('billMonth', 'تأكد من الشهر والأرقام قبل استخدام بيانات الفاتورة.');
   if (currentStep === 2) for (const key of ['expectedMonthlyKwh', 'actualMonthlyKwh']) { if (f[key] !== '' && (!Number.isFinite(Number(f[key])) || Number(f[key]) < 0)) return invalid(key, 'تأكد من قيمة الإنتاج المتوقّع والفعلي.'); }
   if (currentStep === 2 && f.consumption && !f.invoice) return invalid('invoice', 'أضف قيمة الفاتورة لحساب التعرفة التقريبية.');
+  if (isOffGrid() && currentStep === 3) {
+    for (const a of (f.appliances || [])) {
+      const p = Number(a.powerKw);
+      if (a.powerKw !== '' && a.powerKw !== null && a.powerKw !== undefined && (!Number.isFinite(p) || p <= 0)) return invalid('power', 'تأكد من قدرة الجهاز (kW).');
+      const t = Number(a.hoursPerDay); if (a.hoursPerDay !== '' && a.hoursPerDay !== null && a.hoursPerDay !== undefined && (!Number.isFinite(t) || t < 0)) return invalid('power', 'تأكد من ساعات التشغيل.');
+      const d = Number(a.days); if (a.days !== '' && a.days !== null && a.days !== undefined && (!Number.isFinite(d) || d < 0)) return invalid('power', 'تأكد من عدد الأيام.');
+      const cnt = Number(a.count); if (a.count !== '' && a.count !== null && a.count !== undefined && (!Number.isFinite(cnt) || cnt < 1)) return invalid('power', 'تأكد من العدد (1 أو أكثر).');
+    }
+  }
   return true;
 }
 function nextStep() {
   if (!validateStep()) return;
-  if (currentStep < 3) {
+  if (currentStep < STEPS.length - 1) {
     if (currentStep === 1 && appSettings && state.form.tilt !== '') {
       const tilt = Number(state.form.tilt);
       if (Number.isFinite(tilt) && (tilt < Number(appSettings.tilt_min_degrees) || tilt > Number(appSettings.tilt_max_degrees))) state.tiltWarningSeenFor = String(state.form.tilt);
@@ -1558,6 +1589,66 @@ function calculateLoss() {
   const price = tariff > 0 ? tariff : consumption > 0 && bill > 0 ? bill / consumption : .025;
   const priceBasis = tariff > 0 ? 'التعرفة التي أدخلتها' : consumption > 0 && bill > 0 ? 'مشتقة من الفاتورة والاستهلاك' : 'تعرفة مرجعية قابلة للتغيير';
   return { percent: totalPercent, totalPercent, heatPercent, heatEstimateUnavailable: heatPercent === null, soilingPercent: dustPercent, dustPercent, shadePercent, possibleKwh, lostKwh, lostMoney: lostKwh * price, priceBasis, sunHours, airTemp, tariffOmrPerKwh: price };
+}
+function newAppliance() { return { id: (crypto.randomUUID ? crypto.randomUUID() : (Date.now() + '-' + Math.random())), name: '', powerKw: '', hoursPerDay: '', days: 30, count: 1 }; }
+function applianceEnergy(a) { const p = Number(a?.powerKw); const t = Number(a?.hoursPerDay); const d = Number(a?.days); const c = Number(a?.count); if (!Number.isFinite(p) || !Number.isFinite(t) || !Number.isFinite(d)) return 0; const cnt = Number.isFinite(c) && c > 0 ? c : 1; return Math.max(0, p) * Math.max(0, t) * Math.max(0, d) * cnt; }
+function applianceDailyEnergy(a) { const p = Number(a?.powerKw); const t = Number(a?.hoursPerDay); const c = Number(a?.count); if (!Number.isFinite(p) || !Number.isFinite(t)) return 0; const cnt = Number.isFinite(c) && c > 0 ? c : 1; return Math.max(0, p) * Math.max(0, t) * cnt; }
+function priceForOffGrid() { const r = calculateLoss(); return (r.tariffOmrPerKwh && r.tariffOmrPerKwh > 0) ? r.tariffOmrPerKwh : .025; }
+function producedDailyKwh() { const r = calculateLoss(); return Math.max(0, Number(r.possibleKwh || 0)); }
+function producedMonthlyKwh() { const f = state.form; const v = Number(f.expectedMonthlyKwh); if (Number.isFinite(v) && v > 0) return v; return producedDailyKwh() * 30; }
+function totalApplianceEnergy() { return (state.form.appliances || []).reduce((sum, a) => sum + applianceEnergy(a), 0); }
+function offGridSavings() { return Math.min(producedMonthlyKwh(), totalApplianceEnergy()) * priceForOffGrid(); }
+function canPowerCount() { const daily = producedDailyKwh(); const units = []; (state.form.appliances || []).forEach((a) => { const base = applianceDailyEnergy(a) / (Number.isFinite(Number(a?.count)) && Number(a.count) > 0 ? Number(a.count) : 1); const cnt = Number.isFinite(Number(a?.count)) && Number(a.count) > 0 ? Number(a.count) : 1; for (let i = 0; i < cnt; i++) if (base > 0) units.push(base); }); units.sort((a,b)=>a-b); let acc = 0; let count = 0; for (const e of units) { if (acc + e <= daily + 1e-9) { acc += e; count += 1; } else break; } return count; }
+function appliancesStepMarkup() {
+  const price = priceForOffGrid();
+  const produced = producedMonthlyKwh();
+  const total = totalApplianceEnergy();
+  const surplus = produced - total;
+  const tariffNote = (Number(state.form.tariff || 0) <= 0 && !(Number(state.form.consumption || 0) > 0 && Number(state.form.invoice || 0) > 0))
+    ? '<p class="helper-text field full">لم تُدخل تعرفة: using reference tariff 0.025 ر.ع/kWh. أدخل تعرفة في خطوة الفاتورة لتقدير أدق.</p>' : '';
+  const rows = (state.form.appliances || []).map((a) => {
+    const e = applianceEnergy(a);
+    const c = e * price;
+    return `<div class="appliance-card" data-appliance-id="${escapeHtml(a.id)}">
+      <div class="appliance-card-head"><input class="field-input" data-appliance-id="${escapeHtml(a.id)}" data-appliance-field="name" value="${escapeHtml(a.name || '')}" placeholder="اسم الجهاز (مثال: مكيف)"><button class="button button-outline" type="button" data-remove-appliance="${escapeHtml(a.id)}">حذف</button></div>
+      <div class="appliance-card-grid">
+        <label>القدرة (kW)<input class="field-input" type="number" min="0" step="0.001" data-appliance-id="${escapeHtml(a.id)}" data-appliance-field="powerKw" value="${escapeHtml(a.powerKw ?? '')}" placeholder="1.5"></label>
+        <label>ساعات/يوم<input class="field-input" type="number" min="0" step="0.1" data-appliance-id="${escapeHtml(a.id)}" data-appliance-field="hoursPerDay" value="${escapeHtml(a.hoursPerDay ?? '')}" placeholder="6"></label>
+        <label>أيام<input class="field-input" type="number" min="0" step="1" data-appliance-id="${escapeHtml(a.id)}" data-appliance-field="days" value="${escapeHtml(a.days ?? 30)}" placeholder="30"></label>
+        <label>العدد<input class="field-input" type="number" min="1" step="1" data-appliance-id="${escapeHtml(a.id)}" data-appliance-field="count" value="${escapeHtml(a.count ?? 1)}" placeholder="1"></label>
+      </div>
+      <div class="appliance-calc">الاستهلاك: ${e.toFixed(1)} kWh · التكلفة: ${c.toFixed(3)} ر.ع</div>
+    </div>`;
+  }).join('');
+  return `<h2 class="step-title">${STEPS[3].title}</h2><p class="step-description">${STEPS[3].description}</p>
+  <div class="field-grid">
+    <div class="field full"><div class="confirm-card"><small>الإنتاج (شهري)</small><b>${produced.toFixed(1)} kWh</b></div>
+    <div class="confirm-card"><small>إجمالي استهلاك الأجهزة</small><b>${total.toFixed(1)} kWh</b></div>
+    <div class="confirm-card"><small>فائض / عجز</small><b>${surplus.toFixed(1)} kWh</b></div>
+    <div class="confirm-card"><small>توفير متوقع</small><b>${offGridSavings().toFixed(3)} ر.ع</b></div>
+    <div class="confirm-card"><small>يمكن تشغيل</small><b>${canPowerCount()} جهاز</b></div></div>
+    ${tariffNote}
+    <div class="field full"><span class="field-label">الأجهزة</span>
+      <div id="appliances-list">${rows || '<p class="helper-text">لا توجد أجهزة بعد. أضف جهازاً للبدء.</p>'}</div>
+      <button class="button button-primary" type="button" id="add-appliance">+ إضافة جهاز</button>
+    </div>
+  </div>`;
+}
+function bindAppliancesStep() {
+  const addBtn = el('add-appliance');
+  if (addBtn) addBtn.addEventListener('click', () => { state.form.appliances.push(newAppliance()); persist(); renderCurrentStep(); });
+  document.querySelectorAll('[data-remove-appliance]').forEach((btn) => btn.addEventListener('click', () => {
+    state.form.appliances = (state.form.appliances || []).filter((a) => a.id !== btn.dataset.removeAppliance);
+    persist(); renderCurrentStep();
+  }));
+  document.querySelectorAll('[data-appliance-id][data-appliance-field]').forEach((input) => {
+    input.addEventListener('input', () => {
+      const id = input.dataset.applianceId; const field = input.dataset.applianceField;
+      const app = (state.form.appliances || []).find((a) => a.id === id);
+      if (app) { app[field] = input.value; persist(); }
+    });
+    input.addEventListener('change', () => { renderCurrentStep(); });
+  });
 }
 function applyStoredReport(result, report) {
   result.reportId = report.id;
@@ -1959,7 +2050,31 @@ function renderDashboard(note = '') {
   el('last-updated').textContent = state.updatedAt ? new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(new Date(state.updatedAt)) : '—';
   const systemItems = [['القدرة', f.power ? `${f.power} واط` : '—'], ['الألواح', f.panels ? `${f.panels} لوح` : '—'], ['الشركة', f.company || 'غير محددة'], ['الموقع', f.location || 'غير محدد'], ['الميل', f.tilt ? `${f.tilt}°` : 'غير محدد'], ['آخر صيانة', f.lastMaintenanceAt ? maintenanceDateLabel(parseIsoDate(f.lastMaintenanceAt), locale) : ui('لم تُسجل', 'Not recorded')]];
   if (hasLossEstimate(result)) systemItems.push(['الخسارة اليومية', `${money(result.lostMoney)} تقريباً`]);
-  el('system-summary').innerHTML = systemItems.map(([label, value]) => `<div class="system-item"><small>${label}</small><b>${escapeHtml(value)}</b></div>`).join('');
+  el('system-summary').innerHTML = systemItems.map(([label, value]) => `<div class="system-item"><small>${label}</small><b>${escapeHtml(value)}</b></div>`).join('')
+    + `<div class="system-item"><small>نوع النظام</small><b>${escapeHtml(isOffGrid() ? 'مستقل (Off-Grid)' : 'مرتبط (On-Grid)')}</b></div>`;
+  const offGridCard = el('off-grid-card');
+  if (offGridCard) offGridCard.hidden = !isOffGrid();
+  const lossBreakdown = el('loss-breakdown');
+  if (lossBreakdown && isOffGrid()) lossBreakdown.hidden = true;
+  const metricLoss = el('metric-loss');
+  if (metricLoss) { const card = metricLoss.closest('.metric-card'); if (card) card.hidden = isOffGrid(); }
+  if (isOffGrid()) {
+    const produced = producedMonthlyKwh();
+    const total = totalApplianceEnergy();
+    const surplus = produced - total;
+    const content = el('off-grid-content');
+    if (content) content.innerHTML = `
+      <div class="metric-grid">
+        <div class="metric-card ivory-card"><span class="metric-label">الإنتاج (شهري)</span><strong>${produced.toFixed(1)} kWh</strong></div>
+        <div class="metric-card peach-card"><span class="metric-label">استهلاك الأجهزة</span><strong>${total.toFixed(1)} kWh</strong></div>
+        <div class="metric-card cream-card"><span class="metric-label">فائض / عجز</span><strong>${surplus.toFixed(1)} kWh</strong></div>
+        <div class="metric-card sand-card"><span class="metric-label">توفير متوقع</span><strong>${offGridSavings().toFixed(3)} ر.ع</strong></div>
+      </div>
+      <p class="helper-text">يمكن تشغيل ${canPowerCount()} جهاز (بناءً على الإنتاج اليومي ${producedDailyKwh().toFixed(1)} kWh).</p>
+      <p class="helper-text">عدد الأجهزة: ${(state.form.appliances || []).length}</p>`;
+  }
+  const editLoads = el('edit-loads');
+  if (editLoads) editLoads.onclick = () => openWizard(isOffGrid() ? 3 : 2);
   renderWeatherStatus();
   drawChart(result); applyLanguage();
 }
@@ -2460,7 +2575,7 @@ async function handleGuestSubmit(event) {
   const name = el('guest-name').value.trim();
   const tribe = el('guest-tribe').value.trim();
   if (!name || !tribe) return showToast('أدخل الاسم والقبيلة.');
-  const button = el('guest-form').querySelector('button[type="submit"]');
+  const button = el('guest-form')?.querySelector('button[type="submit"]');
   button.disabled = true;
   try {
     const response = await fetch('/api/auth/guest', {
@@ -2548,7 +2663,7 @@ function setupEvents() {
     renderDashboard(); renderCurrentStep(); renderHistory(); renderSettings(); renderAuth(); showToast(state.settings.language === 'en' ? 'Language changed to English.' : 'تم تغيير اللغة إلى العربية.');
    
   });
-  el('guest-form').addEventListener('submit', handleGuestSubmit);
+  el('guest-form')?.addEventListener('submit', handleGuestSubmit);
   el('start-setup').addEventListener('click', () => openWizard(0)); el('edit-data').addEventListener('click', () => openWizard(0)); el('system-edit').addEventListener('click', () => openWizard(0));
   el('step-next').addEventListener('click', nextStep); el('step-back').addEventListener('click', previousStep); el('start-setup').addEventListener('keydown', (event) => { if (event.key === 'Enter') openWizard(0); });
   el('refresh-weather').addEventListener('click', () => { const icon = el('weather-icon'); if (icon) { icon.classList.remove('spinning'); void icon.offsetWidth; icon.classList.add('spinning'); setTimeout(() => icon.classList.remove('spinning'), 650); } loadWeather(); }); el('history-new').addEventListener('click', () => openWizard(0));
