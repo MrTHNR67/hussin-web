@@ -1332,3 +1332,12 @@ body.theme-stealth .panel { padding: 16px; }
 @media (max-width: 600px) { .appliance-card-grid { grid-template-columns: repeat(2, 1fr); } }
 
 .off-grid-panel .metric-grid { grid-template-columns: repeat(2, 1fr); }
+
+/* Spacing improvements */
+.dashboard-grid { gap: 22px; }
+.panel { padding: 18px; }
+.panel-heading { margin-bottom: 10px; }
+.metric-grid { gap: 14px; margin-top: 18px; margin-bottom: 10px; }
+.helper-text { margin-top: 8px; margin-bottom: 4px; }
+.off-grid-panel .helper-text { margin-top: 10px; }
+.appliance-card { margin-bottom: 12px; }
