@@ -724,10 +724,12 @@ function renderMaintenance() {
     </div>
     <div class="maintenance-progress">
       <div class="maintenance-progress-head"><span>${english ? 'Cycle progress' : 'تقدم الدورة'}</span><b>${status.progressPercent}%</b></div>
-      <div class="maintenance-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${status.progressPercent}" aria-label="${english ? 'Maintenance cycle progress' : 'تقدم دورة الصيانة'}"><i style="width:${status.progressPercent}%"></i></div>
+      <div class="maintenance-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${status.progressPercent}" aria-label="${english ? 'Maintenance cycle progress' : 'تقدم دورة الصيانة'}"><i data-progress="${status.progressPercent}"></i></div>
       <div class="maintenance-progress-foot"><span>${escapeHtml(lastLabel)}</span><span>${escapeHtml(dueLabel)}</span></div>
     </div>
     <p class="maintenance-note"><span class="maintenance-note-icon">${status.overdue ? '⚠️' : status.dueSoon ? '⏰' : 'ℹ️'}</span>${escapeHtml(note)}</p>`;
+  const barFill = container.querySelector('.maintenance-bar i');
+  if (barFill) barFill.style.width = `${status.progressPercent}%`;
 }
 
 function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]); }
@@ -2139,8 +2141,9 @@ function drawChart(result) {
       const label = day.today ? (english ? 'Today' : 'اليوم') : day.name;
       const condition = weatherConditionLabel(codes[index], english);
       const caption = `${label} · ${day.date} · ${condition} · ${english ? 'expected output' : 'إنتاج متوقع'} ${value}%`;
-      return `<div class="chart-day${day.today ? ' is-today' : ''}" title="${escapeHtml(caption)}" aria-label="${escapeHtml(caption)}"><div class="chart-plot"><div class="chart-bar" style="height:${value}%"><span class="chart-value">${value}%</span></div></div><span class="chart-label">${escapeHtml(label)}</span></div>`;
+      return `<div class="chart-day${day.today ? ' is-today' : ''}" title="${escapeHtml(caption)}" aria-label="${escapeHtml(caption)}"><div class="chart-plot"><div class="chart-bar"><span class="chart-value">${value}%</span></div></div><span class="chart-label">${escapeHtml(label)}</span></div>`;
     }).join('');
+    chart.querySelectorAll('.chart-bar').forEach((bar, index) => { bar.style.height = `${values[index]}%`; });
   }
   const caption = el('chart-caption');
   if (caption) caption.textContent = hasLossEstimate(result) ? `فقد اليوم ${result.percent}% · إشعاع الشمس يتغير حسب الطقس` : 'تقديرات أولية تتحدث مع الطقس';
@@ -2368,7 +2371,7 @@ function renderSystemReport() {
         <tr><td>${ui('الظل', 'Shade')}</td><td>${shade}</td></tr>
         <tr><td><b>${ui('الإجمالي', 'Total')}</b></td><td><b>${total === '—' ? '—' : `${total}%`}</b></td></tr>
       </table>
-      <p class="report-advice-note" style="margin-top:12px">${ui('الفقد اللحظي بسبب حرارة الألواح وقت الفحص: ', 'Instantaneous loss from panel heat at inspection: ')}<b>${heat === null ? '—' : `${heat}%`}</b> · ${ui('الخسارة الشهرية (متوقع − فعلي): ', 'Monthly loss (expected − actual): ')}<b>${escapeHtml(monthlyLine)}</b></p>
+      <p class="report-advice-note report-note-spaced">${ui('الفقد اللحظي بسبب حرارة الألواح وقت الفحص: ', 'Instantaneous loss from panel heat at inspection: ')}<b>${heat === null ? '—' : `${heat}%`}</b> · ${ui('الخسارة الشهرية (متوقع − فعلي): ', 'Monthly loss (expected − actual): ')}<b>${escapeHtml(monthlyLine)}</b></p>
     </section>
     <section class="report-section">
       <h3>${ui('بيانات النظام', 'System details')}</h3>

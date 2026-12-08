@@ -10,7 +10,7 @@ const BASE_DIRECTIVES = [
   "form-action 'self'",
   "script-src 'self' https://accounts.google.com https://plausible.io",
   "script-src-attr 'none'",
-  "style-src 'self' https://fonts.googleapis.com 'unsafe-inline'",
+  "style-src 'self' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https://*.googleusercontent.com",
   "media-src 'self' blob: data:",

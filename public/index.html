@@ -17,11 +17,6 @@
   <script type="module" src="/motion.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script defer src="/app.js"></script>
-  <style>
-    .public-about { max-width: 560px; margin: 0 auto 18px; color: var(--muted); font-size: 13px; line-height: 1.9; text-align: center; }
-    .public-privacy { display: inline-block; margin-top: 8px; color: var(--orange, #eb5b24); }
-    html[lang="ar"] .public-copy-en, html[lang="en"] .public-copy-ar { display: none; }
-  </style>
 </head>
 <body>
   <div class="app-progress" id="app-progress" role="progressbar" aria-label="جارٍ الاتصال بالخادم" aria-hidden="true"><span></span></div>
@@ -59,7 +54,7 @@
 
     <main class="page-wrap">
       <section class="page dashboard-page" id="page-dashboard">
-        <div class="welcome-row"><div><p class="eyebrow" id="today-date"></p><h1>صباح الطاقة، <span id="user-name">يا صديق الشمس</span> <span class="sun-emoji">☀</span></h1><p class="muted">هذه لمحة سريعة عن أداء نظامك اليوم.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="button button-outline" id="edit-data">تحديث بيانات النظام <span>↻</span></button><button class="button button-outline" id="load-demo-data">بيانات تجريبية</button></div></div>
+        <div class="welcome-row"><div><p class="eyebrow" id="today-date"></p><h1>صباح الطاقة، <span id="user-name">يا صديق الشمس</span> <span class="sun-emoji">☀</span></h1><p class="muted">هذه لمحة سريعة عن أداء نظامك اليوم.</p></div><div class="welcome-actions"><button class="button button-outline" id="edit-data">تحديث بيانات النظام <span>↻</span></button><button class="button button-outline" id="load-demo-data">بيانات تجريبية</button></div></div>
         <div id="weather-alert" class="weather-alert" hidden></div>
         <div class="dashboard-grid">
           <article class="panel status-panel">
