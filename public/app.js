@@ -85,7 +85,6 @@ const TRANSLATIONS = {
   'تجربتك في سياج': 'Your journey in Siyaj',
   'أدخل اسمك وقبيلتك لتبدأ متابعة نظامك الشمسي.': 'Enter your name and tribe to start monitoring your solar system.',
   'مرحباً بك': 'Welcome',
-  'لا تحتاج كلمة مرور أو تسجيل؛ اسمك وقبيلتك يكفيان للبدء.': 'No password or sign-up needed; your name and tribe are enough to begin.',
   'الاسم': 'Name', 'القبيلة': 'Tribe',
   'اكتب اسمك': 'Your name', 'اكتب قبيلتك': 'Your tribe',
   'ابدأ التجربة': 'Start the experience', 'بدأنا التجربة': 'the experience has started',
@@ -857,22 +856,6 @@ async function deleteMediaForAccount(accountId) {
       const cursor = request.result;
       if (!cursor) return;
       if (cursor.value.accountId === accountId) cursor.delete();
-      cursor.continue();
-    };
-    transaction.oncomplete = () => { db.close(); resolve(); };
-    transaction.onerror = () => { db.close(); reject(transaction.error); };
-  });
-}
-async function moveLegacyMedia(oldAccountId, newAccountId) {
-  if (!oldAccountId || !newAccountId || oldAccountId === newAccountId) return;
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(DB_STORE, 'readwrite');
-    const request = transaction.objectStore(DB_STORE).openCursor();
-    request.onsuccess = () => {
-      const cursor = request.result;
-      if (!cursor) return;
-      if (cursor.value.accountId === oldAccountId) cursor.update({ ...cursor.value, accountId: newAccountId });
       cursor.continue();
     };
     transaction.oncomplete = () => { db.close(); resolve(); };
@@ -2505,50 +2488,7 @@ async function disablePushNotifications() {
   devicePushEnabled = false; devicePushStateKnown = true;
   if (!await subscription.unsubscribe()) throw new Error('تعذر إيقاف تنبيهات هذا الجهاز.');
 }
-const ACCOUNTS_KEY = 'siyaj.localAccounts.v1';
-function readAccounts() {
-  let accounts;
-  try { accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]'); } catch { accounts = []; }
-  if (!Array.isArray(accounts)) accounts = [];
-  let changed = false;
-  const usedNames = new Set();
-  for (const account of accounts) {
-    if (!account.id) { account.id = crypto.randomUUID(); changed = true; }
-    account.email = String(account.email || '').toLowerCase();
-    account.phoneKey ||= normalizedPhone(account.phone);
-    const proposed = account.username || account.name || account.email.split('@')[0] || 'user';
-    let username = makeUniqueUsername(proposed, usedNames);
-    if (account.username !== username) { account.username = username; changed = true; }
-    const usernameKey = normalizedUsername(username);
-    if (account.usernameKey !== usernameKey) { account.usernameKey = usernameKey; changed = true; }
-    account.name ||= account.username;
-    account.provider ||= account.googleSub ? 'google' : 'password';
-    usedNames.add(usernameKey);
-  }
-  if (changed) localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-  return accounts;
-}
 function normalizedPhone(value) { return String(value || '').replace(/[^\d+]/g, ''); }
-function normalizedUsername(value) { return String(value || '').normalize('NFKC').trim().toLocaleLowerCase(); }
-function makeUniqueUsername(value, usedNames) {
-  let base = String(value || 'user').normalize('NFKC').trim().replace(/[^\p{L}\p{N}._-]/gu, '_').replace(/^[_\.-]+|[_\.-]+$/g, '');
-  if (base.length < 3) base = `user_${base || 'siyaj'}`;
-  base = base.slice(0, 24);
-  let candidate = base; let suffix = 2;
-  while (usedNames.has(normalizedUsername(candidate))) {
-    const ending = `_${suffix++}`;
-    candidate = `${base.slice(0, 24 - ending.length)}${ending}`;
-  }
-  return candidate;
-}
-function bytesToHex(bytes) { return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join(''); }
-async function passwordDigest(password, saltHex) {
-  if (!crypto.subtle) throw new Error('يتطلب تسجيل الحساب متصفحاً آمناً مثل localhost.');
-  const salt = Uint8Array.from(saltHex.match(/.{1,2}/g) || [], (byte) => parseInt(byte, 16));
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
-  const digest = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' }, key, 256);
-  return bytesToHex(new Uint8Array(digest));
-}
 const GUEST_TOKEN_KEY = 'siyaj_guest_token';
 const GUEST_PROFILE_KEY = 'siyaj_guest_profile';
 const SECRET_THEME_KEY = 'siyaj_secret_theme';
@@ -2615,9 +2555,9 @@ async function handleGoogleCredential(response) {
     });
     const data = await verification.json();
     if (!verification.ok) throw new Error(data.error || 'تعذر التحقق من حساب Google.');
-    const legacy = readAccounts().find((item) => item.email === data.user?.email);
-    const seedState = legacy ? loadState(accountStorageKey(legacy.id)) : null;
-    await finishServerAuth(data, seedState, legacy?.id); showToast('تم تسجيل الدخول باستخدام Google ومزامنة بياناتك.'); await continueAfterAuth();
+    await finishServerAuth(data);
+    showToast('تم تسجيل الدخول باستخدام Google ومزامنة بياناتك.');
+    await continueAfterAuth();
   } catch (error) { showToast(error.message || 'تعذر تسجيل الدخول باستخدام Google.'); }
 }
 
@@ -2674,36 +2614,21 @@ async function handleLogin(event) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ identifier, password }),
     });
-    let session = await response.json();
-    let seedState = null;
-    if (!response.ok && response.status === 401) {
-      const normalized = normalizedUsername(identifier);
-      const legacy = readAccounts().find((item) => item.email === identifier.toLowerCase() || item.phoneKey === normalizedPhone(identifier) || item.usernameKey === normalized);
-      if (legacy?.salt && legacy?.hash) {
-        const legacyHash = await passwordDigest(password, legacy.salt);
-        if (legacyHash !== legacy.hash) return showToast('كلمة المرور غير صحيحة.');
-        seedState = loadState(accountStorageKey(legacy.id));
-        const migration = await fetch('/api/auth/signup', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username: legacy.username, email: legacy.email, phone: legacy.phone, password }),
-        });
-        session = await migration.json();
-        if (!migration.ok) throw new Error(session.error || 'تعذر نقل الحساب إلى الخادم.');
-      } else if (legacy && !legacy.salt) return showToast('هذا الحساب مرتبط بـ Google؛ تابع باستخدام Google.');
-      else throw new Error(session.error || 'لم نعثر على الحساب. أنشئ حساباً جديداً.');
-    } else if (!response.ok) throw new Error(session.error || 'تعذر تسجيل الدخول.');
-    const legacy = readAccounts().find((item) => item.email === identifier.toLowerCase() || item.phoneKey === normalizedPhone(identifier) || item.usernameKey === normalizedUsername(identifier));
-    await finishServerAuth(session, seedState, legacy?.id); const loginDev = session?.user?.role === 'developer'; showToast(loginDev ? 'Welcome dev' : 'تم تسجيل الدخول ومزامنة بياناتك.'); await continueAfterAuth();
+    const session = await response.json();
+    if (!response.ok) throw new Error(session.error || 'تعذر تسجيل الدخول.');
+    await finishServerAuth(session);
+    const loginDev = session?.user?.role === 'developer';
+    showToast(loginDev ? 'Welcome dev' : 'تم تسجيل الدخول ومزامنة بياناتك.');
+    await continueAfterAuth();
   } catch (error) { showToast(error.message || 'تعذر تسجيل الدخول.'); }
 }
-async function finishServerAuth(session, seedState = null, legacyAccountId = '') {
+async function finishServerAuth(session) {
   resetAiRequests();
-  try { await moveLegacyMedia(legacyAccountId, session.user.id); } catch { /* keep server sign-in available if local files cannot be moved */ }
   currentAccount = session.user;
   const remoteResponse = await authenticatedFetch('/api/account/state');
   if (!remoteResponse.ok) throw new Error((await remoteResponse.json()).error || 'تعذر تحميل بيانات الحساب.');
   const remote = await remoteResponse.json();
-  state = normalizeState(remote.state || seedState);
+  state = normalizeState(remote.state);
   state.user = { ...session.user };
   devicePushEnabled = false; devicePushStateKnown = false;
   await refreshDevicePushState().catch(() => { devicePushStateKnown = false; });

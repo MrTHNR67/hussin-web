@@ -28,6 +28,8 @@ const weatherServiceUrl = String(process.env.WEATHER_SERVICE_URL || '').trim().r
 // Brute-force protection: per-IP quota plus a lockout per identifier.
 const authIpLimit = rateLimit({ windowMs: 60_000, max: 30, message: 'طلبات كثيرة؛ انتظر دقيقة ثم أعد المحاولة.' });
 const loginIpLimit = rateLimit({ windowMs: 60_000, max: 20, message: 'محاولات دخول كثيرة من هذا العنوان؛ انتظر دقيقة.' });
+const geoIpLimit = rateLimit({ windowMs: 60_000, max: 60, message: 'طلبات كثيرة؛ انتظر قليلًا ثم أعد المحاولة.' });
+const weatherIpLimit = rateLimit({ windowMs: 60_000, max: 120, message: 'طلبات كثيرة؛ انتظر قليلًا ثم أعد المحاولة.' });
 const loginLockout = createLockout({
   failLimit: Number(process.env.LOGIN_FAIL_LIMIT || 10) || 10,
   lockMs: (Number(process.env.LOGIN_LOCK_MINUTES || 15) || 15) * 60_000,
@@ -453,7 +455,7 @@ async function proxyWeatherService(res, pathname, query) {
   return res.send(body);
 }
 
-app.get('/api/geocode', async (req, res) => {
+app.get('/api/geocode', geoIpLimit, async (req, res) => {
   const name = String(req.query.name || '').trim();
   if (!name) return res.status(400).json({ error: 'أدخل اسم مدينة للبحث.' });
   // Microservice mode: call the extracted weather service, fall back to the
@@ -475,7 +477,7 @@ app.get('/api/geocode', async (req, res) => {
   } catch (error) { res.status(502).json({ error: error.message || 'تعذر البحث عن المدينة.' }); }
 });
 
-app.get('/api/weather', async (req, res) => {
+app.get('/api/weather', weatherIpLimit, async (req, res) => {
   const latitude = Number(req.query.latitude);
   const longitude = Number(req.query.longitude);
   if (typeof req.query.latitude !== 'string' || !req.query.latitude.trim() || typeof req.query.longitude !== 'string' || !req.query.longitude.trim()
