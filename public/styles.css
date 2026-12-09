@@ -1676,3 +1676,21 @@ body {
 .welcome-row .eyebrow, .welcome-row .sun-emoji { color: #E1CAA6; }
 .welcome-row .button-outline { border-color: rgba(245, 236, 221, .3); color: #F5ECDD; }
 .welcome-row .button-outline:hover { background: rgba(245, 236, 221, .1); }
+
+
+/* ---------- Cleaner page background (drop the milky cream) ---------- */
+:root {
+  --paper: #FBFAF6;
+  --white: #FFFFFF;
+  --sand-light: #F5F0E6;
+  --line: #E4DDCD;
+}
+body {
+  background:
+    radial-gradient(ellipse at 84% 8%, rgba(225, 202, 166, .22), transparent 34%),
+    radial-gradient(ellipse at 2% 55%, rgba(116, 131, 138, .08), transparent 30%),
+    var(--paper);
+}
+.panel { background: #FFFFFF; }
+.trend-chip, .confirm-card, .metric-card.ivory-card { background: #FFFFFF; }
+.history-row, .setting-row, .account-row { background: transparent; }
