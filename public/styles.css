@@ -1506,3 +1506,89 @@ html[lang="ar"] .public-copy-en, html[lang="en"] .public-copy-ar { display: none
 .maintenance-smart.now { border-color: #efc4a8; background: #fbebdf; color: #80533f; }
 .maintenance-smart.wait { border-color: #cfd8e6; background: #eaf0f7; color: #44566e; }
 .maintenance-smart.ok { color: var(--muted); }
+
+
+/* ============================================================
+   Siyaj 2.0 - full redesign layer (structure + visual language)
+   Functionality is untouched: same ids, same handlers.
+   ============================================================ */
+
+/* ---- Desktop: vertical command rail instead of a top bar ---- */
+@media (min-width: 761px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-rows: 1fr auto;
+    min-height: 100vh;
+  }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: auto;
+    height: 100vh;
+    margin: 0;
+    padding: 26px 18px 20px;
+    gap: 16px;
+    border-bottom: 0;
+    border-inline-start: 1px solid rgba(255, 255, 255, .08);
+    background: linear-gradient(180deg, #231e16 0%, #2c251c 55%, #1e1a13 100%);
+    color: #f4ead8;
+  }
+  .page-wrap {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    margin: 0;
+    padding: 36px clamp(24px, 3.4vw, 48px) 24px;
+  }
+  .footer { grid-column: 1; grid-row: 2; }
+  .bottom-nav { display: none; }
+  .brand { color: #f6eedd; font-size: 23px; }
+  .brand img { width: 46px; height: 46px; mix-blend-mode: normal; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .35)); }
+  .topbar-location { max-width: none; margin: 0; background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .12); color: #e9dfc9; }
+  .main-nav { flex-direction: column; align-items: stretch; gap: 5px; margin-top: 8px; }
+  .nav-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; color: rgba(243, 233, 214, .72); font-size: 14.5px; text-align: start; }
+  .nav-link:hover { background: rgba(255, 255, 255, .07); color: #f6eedd; }
+  .nav-link.active { background: linear-gradient(135deg, rgba(217, 169, 78, .22), rgba(217, 169, 78, .1)); color: #f0d9a8; font-weight: 700; box-shadow: inset 0 0 0 1px rgba(217, 169, 78, .25); }
+  .auth-nav { margin-top: auto; }
+  .language-toggle { align-self: flex-start; border-color: rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .06); color: #f4ead8; }
+  .language-toggle:hover { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .28); }
+  .mobile-menu { display: none; }
+  .topbar .live-dot { background: #d9a94e; box-shadow: 0 0 0 4px rgba(217, 169, 78, .18); }
+}
+
+/* Rail icons per destination (decorative, hidden from screen readers via generated content). */
+.nav-link::before { width: 20px; flex: 0 0 auto; text-align: center; font-size: 16px; opacity: .9; }
+.nav-link[data-page="dashboard"]::before { content: "⌂"; }
+.nav-link[data-page="history"]::before { content: "◷"; }
+.nav-link[data-page="reports"]::before { content: "✉"; }
+.nav-link[data-page="report"]::before { content: "▤"; }
+.nav-link[data-page="settings"]::before { content: "⚙"; }
+.nav-link[data-page="auth"]::before { content: "◉"; }
+
+/* ---- Content: editorial 2.0 look ---- */
+.welcome-row {
+  padding: 26px 30px;
+  border-radius: 30px;
+  background:
+    radial-gradient(120% 180% at 100% 0%, rgba(217, 169, 78, .18), transparent 46%),
+    linear-gradient(135deg, #2c251c, #42382a 60%, #5a4a33);
+  color: #f6eedd;
+  box-shadow: 0 24px 60px rgba(35, 30, 22, .25);
+}
+.welcome-row h1 { color: #fdf7ec; }
+.welcome-row .eyebrow { color: #d9a94e; }
+.welcome-row .muted { color: rgba(246, 238, 221, .68); }
+.welcome-row .sun-emoji { color: #f2c063; }
+.welcome-row .button-outline { border-color: rgba(246, 238, 221, .3); color: #f6eedd; }
+.welcome-row .button-outline:hover { background: rgba(255, 255, 255, .1); }
+.panel { border: 0; box-shadow: 0 2px 6px rgba(42, 36, 28, .05), 0 18px 44px rgba(42, 36, 28, .08); }
+.button, .button-outline, .text-button { border-radius: 999px; }
+.metric-card { border-radius: 20px; }
+.status-pill { border-radius: 999px; }
+.page-heading h1 { font-size: clamp(28px, 3.6vw, 42px); }
