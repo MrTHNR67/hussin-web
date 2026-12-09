@@ -2490,6 +2490,16 @@ async function shareReport() {
   try { await navigator.clipboard.writeText(text); showToast(ui('تم نسخ التقرير؛ يمكنك لصقه في البريد أو واتساب.', 'Report copied; paste it into email or WhatsApp.')); }
   catch { showToast(ui('تعذر النسخ؛ استخدم «تنزيل PDF».', 'Copy failed; use “Download PDF”.')); }
 }
+function shareReportWhatsApp() {
+  const text = reportPlainText();
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+}
+function shareReportEmail() {
+  const text = reportPlainText();
+  const subject = encodeURIComponent(ui('تقرير حالة النظام الشمسي — سياج', 'Solar system status report — Siyaj'));
+  openMailto(`mailto:${encodeURIComponent(complaintConfig.email)}?subject=${subject}&body=${encodeURIComponent(text)}`);
+  showToast(ui('افتح بريدك لإرسال التقرير لفريق الصيانة.', 'Your mail app opens to send the report to the maintenance team.'));
+}
 function decodeVapidKey(value) {
   const padding = '='.repeat((4 - value.length % 4) % 4);
   const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -2887,6 +2897,8 @@ function setupEvents() {
   el('report-download')?.addEventListener('click', downloadReport);
   el('report-print')?.addEventListener('click', downloadReport);
   el('report-share')?.addEventListener('click', shareReport);
+  el('report-whatsapp')?.addEventListener('click', shareReportWhatsApp);
+  el('report-email')?.addEventListener('click', shareReportEmail);
   el('toast')?.addEventListener('click', () => { clearTimeout(toastTimer); el('toast').classList.remove('show'); });
   el('export-account')?.addEventListener('click', () => el('export-data')?.click());
   el('account-logout')?.addEventListener('click', () => el('logout-button')?.click());
