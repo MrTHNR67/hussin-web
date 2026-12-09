@@ -2425,3 +2425,13 @@ input, select, textarea, .field-input, .setting-row select,
     background-position: center, center bottom;
   }
 }
+
+
+/* ---------- Rail fixes: stable chevron direction + hidden on auth ---------- */
+.rail-toggle { direction: ltr; }
+@media (min-width: 761px) {
+  body.auth-active .topbar { display: none; }
+  body.auth-active .page-wrap { padding-inline-end: clamp(24px, 3.4vw, 48px); }
+  body.auth-active .footer { padding-inline-end: 0; }
+  body.auth-active .rail-toggle { display: none; }
+}

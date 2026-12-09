@@ -1170,6 +1170,7 @@ function showPage(page) {
   document.querySelectorAll('.nav-link').forEach((button) => button.classList.toggle('active', button.dataset.page === page));
   document.querySelectorAll('.bottom-nav-item').forEach((button) => button.classList.toggle('active', button.dataset.page === page));
   const railToggle = el('rail-toggle'); if (railToggle) railToggle.hidden = page === 'auth';
+  document.body.classList.toggle('auth-active', page === 'auth');
   document.body.classList.remove('mobile-nav-open');
   document.body.classList.toggle('print-report', page === 'report');
   applyLanguage();
