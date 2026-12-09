@@ -2182,16 +2182,6 @@ function renderProfile() {
   badge.classList.toggle('is-developer', isDeveloper);
   el('profile-joined').textContent = joined;
 
-  // Real counters from the saved state, never placeholders.
-  const panels = Number(state.form?.panels) || 0;
-  const powerW = Number(state.form?.power) || 0;
-  const reports = state.history?.length || 0;
-  const newest = (state.history || []).reduce((latest, item) => (!latest || Date.parse(item.createdAt) > Date.parse(latest) ? item.createdAt : latest), '');
-  el('profile-systems').textContent = state.onboarded ? (powerW ? `${(powerW / 1000).toFixed(1)}kW` : '1') : '0';
-  el('profile-panels').textContent = panels;
-  el('profile-reports').textContent = reports;
-  el('profile-last-analysis').textContent = newest ? new Date(newest).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : '—';
-
   el('pref-notifications').checked = devicePushEnabled;
   el('pref-notifications').disabled = devicePushBusy || !currentAccount;
   el('pref-dark-mode').checked = !!state.settings.dark;
@@ -2867,8 +2857,6 @@ function setupEvents() {
   el('report-share')?.addEventListener('click', shareReport);
   el('toast')?.addEventListener('click', () => { clearTimeout(toastTimer); el('toast').classList.remove('show'); });
   el('profile-edit-btn')?.addEventListener('click', () => { showPage('settings'); renderSettings(); });
-  el('profile-add-system')?.addEventListener('click', () => { openWizard(0); });
-  el('profile-edit-system')?.addEventListener('click', () => { openWizard(0); });
   el('profile-export')?.addEventListener('click', () => {
     const payload = { savedAt: new Date().toISOString(), state, attachments: media.map(({ id, category, name, type }) => ({ id, category, name, type })) };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
