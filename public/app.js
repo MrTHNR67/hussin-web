@@ -1993,10 +1993,33 @@ function loadDemoData() {
   renderDashboard();
   showToast('تم تحميل البيانات التجريبية (فاتورة 15.000 ر.ع، استهلاك 320 kWh، إنتاج 210 kWh).');
 }
+function renderTrendStrip(result) {
+  const host = el('trend-strip'); if (!host) return;
+  const entries = (state.history || []).filter((item) => hasLossEstimate(item))
+    .slice().sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+  if (!hasLossEstimate(result) || !entries.length) { host.hidden = true; host.innerHTML = ''; return; }
+  const last = entries[entries.length - 1];
+  const delta = Math.round((result.percent - last.percent) * 10) / 10;
+  const recent = entries.slice(-5);
+  const average = Math.round((recent.reduce((sum, item) => sum + item.percent, 0) / recent.length) * 10) / 10;
+  const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
+  const thisMonth = entries.filter((item) => Date.parse(item.createdAt) >= monthStart.getTime()).length;
+  const trendClass = delta > 0 ? 'worse' : delta < 0 ? 'better' : 'steady';
+  const trendIcon = delta > 0 ? '↑' : delta < 0 ? '↓' : '→';
+  const trendText = delta === 0 ? ui('بدون تغيير عن آخر فحص', 'No change since last inspection')
+    : delta > 0 ? ui(`أعلى بـ ${Math.abs(delta)}% من آخر فحص`, `${Math.abs(delta)}% higher than last inspection`)
+    : ui(`أفضل بـ ${Math.abs(delta)}% من آخر فحص`, `${Math.abs(delta)}% better than last inspection`);
+  host.innerHTML = `
+    <div class="trend-chip ${trendClass}" role="status"><span class="trend-chip-icon" aria-hidden="true">${trendIcon}</span><span><small>${ui('الاتجاه', 'Trend')}</small><b>${escapeHtml(trendText)}</b></span></div>
+    <div class="trend-chip"><span class="trend-chip-icon" aria-hidden="true">≈</span><span><small>${ui('متوسط آخر 5 فحوصات', 'Average of last 5')}</small><b>${average}%</b></span></div>
+    <div class="trend-chip"><span class="trend-chip-icon" aria-hidden="true">▦</span><span><small>${ui('فحوصات هذا الشهر', 'Inspections this month')}</small><b>${thisMonth}</b></span></div>`;
+  host.hidden = false;
+}
 function renderDashboard(note = '') {
   const f = state.form; const result = state.result || (f.power ? calculateLoss() : null); const current = state.weather?.current;
   ensureLossBreakdown(result);
   renderLossBreakdown(result);
+  renderTrendStrip(result);
   renderAnalysisDetails();
   renderMaintenance();
   el('user-name').textContent = f.name ? escapeHtml(f.name) : 'يا صديق الشمس';

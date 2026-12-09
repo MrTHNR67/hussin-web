@@ -1448,3 +1448,41 @@ html[lang="ar"] .public-copy-en, html[lang="en"] .public-copy-ar { display: none
 .confirm-card-link .confirm-edit { display: block; margin-top: 5px; color: var(--orange); font-size: 10.5px; font-weight: 600; opacity: 0; transition: opacity .18s ease; }
 .confirm-card-link:hover .confirm-edit, .confirm-card-link:focus-visible .confirm-edit { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .confirm-card-link, .completeness-bar i { transition: none; } .confirm-card-link:hover { transform: none; } }
+
+
+/* ---------- Dashboard: performance trend strip ---------- */
+.trend-strip { display: flex; flex-wrap: wrap; gap: 10px; margin: -8px 0 20px; }
+.trend-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 180px;
+  flex: 1;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--white);
+  animation: fade-up .4s cubic-bezier(.16, 1, .3, 1) both;
+}
+.trend-chip:nth-child(2) { animation-delay: .06s; }
+.trend-chip:nth-child(3) { animation-delay: .12s; }
+.trend-chip-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--sand);
+  color: var(--secondary-ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+.trend-chip small { display: block; color: var(--muted); font-size: 11px; }
+.trend-chip b { display: block; color: var(--ink); font-size: 13px; font-weight: 600; }
+.trend-chip.better .trend-chip-icon { background: #e3efe0; color: #2f6b34; }
+.trend-chip.better b { color: #2f6b34; }
+.trend-chip.worse .trend-chip-icon { background: #f7e3dc; color: #ad5034; }
+.trend-chip.worse b { color: #ad5034; }
+@media (max-width: 760px) { .trend-strip { flex-direction: column; } .trend-chip { min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .trend-chip { animation: none; } }
