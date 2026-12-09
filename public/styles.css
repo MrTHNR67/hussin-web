@@ -1694,3 +1694,140 @@ body {
 .panel { background: #FFFFFF; }
 .trend-chip, .confirm-card, .metric-card.ivory-card { background: #FFFFFF; }
 .history-row, .setting-row, .account-row { background: transparent; }
+
+
+/* ============================================================
+   Siyaj 2.0 - dark identity
+   Crow #1E0912 · Bleached Cedar #2B2034 · Diplomatic #37435F
+   Winter White #F5ECDD · Hearth #E1CAA6 · Bay Wharf #74838A
+   No cream, no white, no brown surfaces.
+   ============================================================ */
+:root {
+  color-scheme: dark;
+  --paper: #1A121C;
+  --white: #251C2D;
+  --ink: #F5ECDD;
+  --primary-ink: #F5ECDD;
+  --secondary-ink: #CDC5B4;
+  --sand: #2F2438;
+  --sand-light: #2A2033;
+  --orange: #E1CAA6;
+  --peach: #37435F;
+  --muted: #A8A29B;
+  --line: #3D3345;
+  --shadow: 0 18px 42px rgba(0, 0, 0, .38);
+}
+body {
+  background:
+    radial-gradient(ellipse at 84% 8%, rgba(225, 202, 166, .09), transparent 38%),
+    radial-gradient(ellipse at 4% 60%, rgba(116, 131, 138, .12), transparent 34%),
+    var(--paper);
+  color: var(--ink);
+}
+
+/* Brand screens go dark too. */
+.intro, .app-loading {
+  color-scheme: dark;
+  --paper: #1A121C; --white: #251C2D; --ink: #F5ECDD; --primary-ink: #F5ECDD;
+  --secondary-ink: #CDC5B4; --sand: #2F2438; --sand-light: #2A2033;
+  --peach: #37435F; --muted: #A8A29B; --line: #3D3345;
+  color: var(--ink);
+}
+.intro { background: radial-gradient(ellipse at 50% 48%, #2B2034 0%, #1E1622 52%, #120D14 100%); }
+.intro-tagline { color: #F5ECDD; }
+.intro-caption { color: #8F877F; }
+
+/* Surfaces and cards. */
+.panel, .trend-chip, .confirm-card, .metric-card, .auth-card,
+.metric-card.ivory-card, .metric-card.peach-card, .metric-card.cream-card,
+.ivory-card, .peach-card, .cream-card {
+  background: #251C2D;
+}
+.panel { border: 1px solid var(--line); }
+.metric-card.ivory-card { background: #2A2033; }
+.metric-card.peach-card { background: #2E2438; }
+.metric-card.cream-card { background: #272029; }
+
+/* Actions. */
+.button-primary { background: linear-gradient(135deg, #E1CAA6, #C9A96F); color: #1E0912; box-shadow: 0 7px 16px rgba(0, 0, 0, .3); }
+.button-primary:hover { background: linear-gradient(135deg, #EDD9B8, #D5B67C); box-shadow: 0 9px 20px rgba(0, 0, 0, .36); }
+.button-outline { border-color: rgba(245, 236, 221, .26); color: var(--ink); }
+.button-outline:hover { background: rgba(245, 236, 221, .08); }
+.button-light { background: #2F2438; color: var(--orange); }
+.button-danger { border-color: #5A3040; background: #3A2230; color: #F0B9A6; }
+.text-button { color: var(--orange); }
+.auth-submit { background: linear-gradient(135deg, #E1CAA6, #C9A96F); color: #1E0912; }
+
+/* Form controls. */
+input, select, textarea { background: #17101A; border-color: var(--line); color: var(--ink); }
+input::placeholder, textarea::placeholder { color: #8C847B; }
+.toggle { background: #3D3345; }
+.toggle::before { background: #F5ECDD; }
+.toggle:checked { background: #E1CAA6; }
+.toggle:checked::before { background: #1E0912; }
+
+/* Lists and tables. */
+.history-row { border-color: var(--line); }
+.history-row button { color: var(--orange); }
+.history-badge { background: #2F2438; color: #CDC5B4; }
+.setting-row { border-color: var(--line); }
+.report-table th, .report-table td { border-color: var(--line); color: var(--ink); }
+.report-table th { background: #2B2034; }
+
+/* Notices. */
+.weather-alert, .tilt-warning { border-color: rgba(116, 131, 138, .45); background: rgba(55, 67, 95, .38); color: #D8DEE6; }
+.loss-breakdown { border-color: var(--line); background: #2A2033; }
+.maintenance-smart { background: #2A2033; border-color: var(--line); color: #CDC5B4; }
+.maintenance-smart.now { border-color: rgba(225, 202, 166, .45); background: rgba(55, 67, 95, .4); color: #E6D9C4; }
+.maintenance-smart.wait { border-color: rgba(116, 131, 138, .5); background: rgba(55, 67, 95, .3); color: #CDD6DE; }
+.maintenance-smart.ok { color: var(--muted); }
+
+/* Status and chips. */
+.status-pill { background: #37435F; color: #DCE3EC; }
+.status-pill i { background: #E1CAA6; }
+.status-pill.good { background: rgba(116, 131, 138, .3); color: #D4DCE2; }
+.status-pill.good i { background: #A9B4BB; }
+.trend-chip.better .trend-chip-icon { background: rgba(109, 160, 113, .25); color: #A8D8AC; }
+.trend-chip.better b { color: #A8D8AC; }
+.trend-chip.worse .trend-chip-icon { background: rgba(196, 116, 96, .22); color: #EBB4A2; }
+.trend-chip.worse b { color: #EBB4A2; }
+.trend-chip-icon { background: #2F2438; color: #CDC5B4; }
+.account-role { background: #37435F; color: #DCE3EC; }
+.account-role.is-developer { background: rgba(225, 202, 166, .2); color: #E1CAA6; }
+.account-session-badge, .profile-sec-active { background: rgba(116, 131, 138, .3); color: #D4DCE2; }
+
+/* Charts, gauge and bars. */
+.gauge-track { stroke: #3A3142; }
+.chart-plot { border-color: var(--line); background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), rgba(245, 236, 221, .07) calc(25% - 1px) 25%); }
+.chart-bar { background: linear-gradient(0deg, #4A5A70, #74838A); }
+.chart-day.is-today .chart-bar { background: linear-gradient(0deg, #C9A96F, #E1CAA6); }
+.chart-day.is-today .chart-value, .chart-day.is-today .chart-label { color: #E1CAA6; }
+.maintenance-bar { background: #3A3142; }
+.maintenance-bar i { background: linear-gradient(90deg, #C9A96F, #E1CAA6); }
+.maintenance-panel.maintenance-overdue .maintenance-bar i { background: linear-gradient(90deg, #C47460, #EBB4A2); }
+.completeness-bar { background: rgba(245, 236, 221, .12); }
+.completeness-bar i { background: linear-gradient(90deg, #C9A96F, #E1CAA6); }
+.completeness-meter { background: #2A2033; border-color: var(--line); }
+.confirm-card-link:hover, .confirm-card-link:focus-visible { border-color: var(--orange); box-shadow: 0 10px 24px rgba(0, 0, 0, .3); }
+
+/* Auth + misc. */
+.auth-tab { background: #251C2D; border-color: var(--line); color: var(--ink); }
+.auth-tab.active { background: #E1CAA6; color: #1E0912; border-color: #E1CAA6; }
+.google-button { background: #17101A; border-color: var(--line); color: var(--ink); }
+.google-button:hover { background: #221A28; border-color: var(--orange); }
+.auth-switch button { color: var(--orange); }
+.profile-mark { background: #E1CAA6; color: #1E0912; }
+.appliance-card { border-color: var(--line); background: rgba(245, 236, 221, .05); }
+.search-result, .search-results > * { background: #251C2D; border-color: var(--line); color: var(--ink); }
+.toast { background: #2B2034; color: #F5ECDD; }
+.footer { color: var(--muted); }
+.secret-code-field input { background: #17101A; }
+
+/* Mobile bottom bar. */
+@media (max-width: 760px) {
+  .bottom-nav { background: rgba(37, 28, 45, .97); border-color: var(--line); }
+  .bottom-nav-item { color: var(--muted); }
+  .bottom-nav-item.active { background: #2F2438; color: var(--ink); }
+  .topbar-location { background: rgba(37, 28, 45, .9); }
+  .language-toggle { background: #251C2D; border-color: var(--line); }
+}
