@@ -46,7 +46,6 @@
         <button class="nav-link" data-page="reports">البلاغات والشكاوى</button>
         <button class="nav-link" data-page="report">تقرير النظام</button>
         <button class="nav-link" data-page="settings">الإعدادات</button>
-        <button class="nav-link" data-page="profile">الملف الشخصي</button>
       </nav>
       <button class="nav-link auth-nav" id="auth-nav" data-page="auth">تسجيل الدخول</button>
       <button class="language-toggle" id="language-toggle" type="button" aria-label="Change language">EN</button>
@@ -111,7 +110,7 @@
 
       <section class="page history-page" id="page-history" hidden><div class="page-heading"><div><p class="eyebrow">رحلتك مع الشمس</p><h1>سجل الفحوصات</h1><p class="muted">كل عمليات الفحص المحفوظة في حسابك.</p></div><button class="button button-primary" id="history-new">فحص جديد <span>＋</span></button></div><div class="panel history-panel" id="history-list"></div></section>
 
-      <section class="page settings-page" id="page-settings" hidden><div class="page-heading"><div><p class="eyebrow">تفضيلاتك</p><h1>الإعدادات</h1><p class="muted">خصّص تجربة سياج بما يناسبك.</p></div></div><div class="settings-layout"><div class="panel settings-panel"><h2>التنبيهات والعرض</h2><label class="setting-row"><span><b>تنبيهات الغبار والرياح</b><small id="notification-hint">تنبيهات الغبار والرياح عبر الإشعارات</small></span><input type="checkbox" id="setting-notifications" class="toggle"></label><label class="setting-row"><span><b>الوضع الليلي</b><small>ألوان أهدأ عند الاستخدام مساءً</small></span><input type="checkbox" id="setting-dark" class="toggle"></label><label class="setting-row"><span><b>التنبيه الصوتي</b><small>صوت عند التنبيهات المهمة</small></span><input type="checkbox" id="setting-sound" class="toggle"></label><div class="setting-row"><span><b>اللغة</b><small>لغة واجهة الموقع</small></span><select id="setting-language"><option value="ar">العربية</option><option value="en">English</option></select></div><div class="setting-row secret-code-row"><span><b>Access Code</b><small>Enter a theme code</small></span><div class="secret-code-field"><input id="secret-code-input" type="text" placeholder="••••••••" autocomplete="off" spellcheck="false"><button type="button" id="secret-code-submit" class="secret-code-button" aria-label="Submit code">→</button></div></div></div><div class="panel settings-panel"><h2>بياناتك وخصوصيتك</h2><p class="settings-copy">يحفظ سياج اسمك وقبيلتك وبيانات نظامك وسجل الفحوصات ومرفقاتك في هذا المتصفح على جهازك. تعرض قراءة الألواح تقديراً محلياً في المتصفح دون رفع الصور؛ أما قراءة الفاتورة باستخدام Claude فترسل صورة الفاتورة إلى Anthropic عند طلبها فقط، ويمكنك مراجعة القيم قبل استخدامها. إحداثيات GPS تُستخدم لحساب اتجاه الشمس والطقس والتنبيهات عند تفعيلها.</p><button class="button button-outline" id="export-data">تنزيل نسخة من بياناتي</button><hr><button class="button button-danger" id="reset-data">مسح بيانات حسابي</button></div><div class="panel settings-panel about-panel"><span class="about-logo"><img src="/assets/logo.png" alt=""></span><div><h2>سياج</h2><p class="muted">رفيقك الذكي للطاقة الشمسية · إصدار تجريبي</p></div></div></div></section>
+      <section class="page settings-page" id="page-settings" hidden><div class="page-heading"><div><p class="eyebrow">تفضيلاتك</p><h1>الإعدادات</h1><p class="muted">خصّص تجربة سياج بما يناسبك.</p></div></div><div class="settings-layout"><div class="panel settings-panel account-panel"><h2>حسابي</h2><div class="account-identity"><img class="account-avatar" id="account-avatar" src="/assets/logo.png" alt=""><div class="account-identity-copy"><b id="account-name">—</b><span id="account-email" class="muted">—</span><span class="account-role" id="account-role">مستخدم</span></div></div><div class="account-rows"><div class="account-row"><span>تاريخ الانضمام</span><b id="account-joined">—</b></div><div class="account-row"><span>الجلسة</span><span class="account-session-badge">آمنة · HttpOnly</span></div></div><button class="button button-outline" id="export-account" type="button">تنزيل نسخة من بياناتي</button><hr><button class="button button-danger" id="account-logout" type="button">تسجيل الخروج</button></div><div class="panel settings-panel"><h2>التنبيهات والعرض</h2><label class="setting-row"><span><b>تنبيهات الغبار والرياح</b><small id="notification-hint">تنبيهات الغبار والرياح عبر الإشعارات</small></span><input type="checkbox" id="setting-notifications" class="toggle"></label><label class="setting-row"><span><b>الوضع الليلي</b><small>ألوان أهدأ عند الاستخدام مساءً</small></span><input type="checkbox" id="setting-dark" class="toggle"></label><label class="setting-row"><span><b>التنبيه الصوتي</b><small>صوت عند التنبيهات المهمة</small></span><input type="checkbox" id="setting-sound" class="toggle"></label><div class="setting-row"><span><b>اللغة</b><small>لغة واجهة الموقع</small></span><select id="setting-language"><option value="ar">العربية</option><option value="en">English</option></select></div><div class="setting-row secret-code-row"><span><b>Access Code</b><small>Enter a theme code</small></span><div class="secret-code-field"><input id="secret-code-input" type="text" placeholder="••••••••" autocomplete="off" spellcheck="false"><button type="button" id="secret-code-submit" class="secret-code-button" aria-label="Submit code">→</button></div></div></div><div class="panel settings-panel"><h2>بياناتك وخصوصيتك</h2><p class="settings-copy">يحفظ سياج اسمك وقبيلتك وبيانات نظامك وسجل الفحوصات ومرفقاتك في هذا المتصفح على جهازك. تعرض قراءة الألواح تقديراً محلياً في المتصفح دون رفع الصور؛ أما قراءة الفاتورة باستخدام Claude فترسل صورة الفاتورة إلى Anthropic عند طلبها فقط، ويمكنك مراجعة القيم قبل استخدامها. إحداثيات GPS تُستخدم لحساب اتجاه الشمس والطقس والتنبيهات عند تفعيلها.</p><button class="button button-outline" id="export-data">تنزيل نسخة من بياناتي</button><hr><button class="button button-danger" id="reset-data">مسح بيانات حسابي</button></div><div class="panel settings-panel about-panel"><span class="about-logo"><img src="/assets/logo.png" alt=""></span><div><h2>سياج</h2><p class="muted">رفيقك الذكي للطاقة الشمسية · إصدار تجريبي</p></div></div></div></section>
       <section class="page reports-page" id="page-reports" hidden>
         <div class="page-heading"><div><p class="eyebrow">تواصل مباشر مع فريق الصيانة</p><h1>البلاغات والشكاوى</h1><p class="muted">أرسل بلاغاً عن أي مشكلة في نظامك الشمسي، وسيرسل مباشرة إلى فريق الصيانة.</p></div></div>
         <div class="reports-layout">
@@ -149,95 +148,7 @@
         </div>
       </section>
 
-      <section class="page profile-page" id="page-profile" hidden>
-        <div class="page-heading">
-          <div>
-            <p class="eyebrow">حسابك في سياج</p>
-            <h1>الملف الشخصي</h1>
-            <p class="muted">إدارة بيانات حسابك، نظامك الشمسي، وتفضيلاتك.</p>
-          </div>
-          <div class="profile-avatar-ring">
-            <img class="profile-avatar" id="profile-avatar-img" src="/assets/logo.png" alt="صورة الملف الشخصي" role="img" aria-label="صورة الملف الشخصي">
-            <div class="profile-status-dot" id="profile-status-dot" aria-hidden="true"></div>
-          </div>
-        </div>
-
-        <div class="profile-grid">
-          <article class="panel profile-card">
-            <div class="profile-card-head">
-              <div class="profile-identity">
-                <img class="profile-avatar-small" id="profile-avatar-small" src="/assets/logo.png" alt="">
-                <div>
-                  <h2 id="profile-name">—</h2>
-                  <p class="profile-role" id="profile-role">—</p>
-                </div>
-              </div>
-              <button class="button button-outline profile-edit-btn" id="profile-edit-btn" aria-label="تعديل الملف الشخصي">تعديل</button>
-            </div>
-            <div class="profile-meta-grid">
-              <div class="profile-meta-item">
-                <span class="profile-meta-label">البريد الإلكتروني</span>
-                <span class="profile-meta-value" id="profile-email">—</span>
-              </div>
-              <div class="profile-meta-item">
-                <span class="profile-meta-label">رقم الهاتف</span>
-                <span class="profile-meta-value" id="profile-phone">—</span>
-              </div>
-              <div class="profile-meta-item">
-                <span class="profile-meta-label">الدور</span>
-                <span class="profile-meta-value profile-role-badge" id="profile-role-badge">مستخدم</span>
-              </div>
-              <div class="profile-meta-item">
-                <span class="profile-meta-label">تاريخ الانضمام</span>
-                <span class="profile-meta-value" id="profile-joined">—</span>
-              </div>
-            </div>
-          </article>
-
-          <article class="panel profile-prefs-card">
-            <h2>التفضيلات</h2>
-            <div class="profile-pref-list">
-              <label class="profile-pref-row">
-                <span><b>التنبيهات الفورية</b><small>تلقي تنبيهات الغبار والرياح والحرارة</small></span>
-                <input type="checkbox" id="pref-notifications" class="profile-toggle">
-              </label>
-              <label class="profile-pref-row">
-                <span><b>الوضع الليلي</b><small>تبديل السمة بين الفاتح والداكن</small></span>
-                <input type="checkbox" id="pref-dark-mode" class="profile-toggle">
-              </label>
-              <label class="profile-pref-row">
-                <span><b>تقارير البريد الإلكتروني</b><small>إرسال ملخص أسبوعي لأداء النظام</small></span>
-                <input type="checkbox" id="pref-email-reports" class="profile-toggle">
-              </label>
-              <label class="profile-pref-row">
-                <span><b>اللغة</b><small>العربية / English</small></span>
-                <select id="pref-language" class="profile-select">
-                  <option value="ar">العربية</option>
-                  <option value="en">English</option>
-                </select>
-              </label>
-            </div>
-          </article>
-
-          <article class="panel profile-security-card">
-            <h2>الأمان</h2>
-            <div class="profile-security-list">
-              <div class="profile-security-row">
-                <span><b>جلسة نشطة</b><small>محفوظة في ملف ارتباط آمن (HttpOnly)</small></span>
-                <span class="profile-security-badge profile-sec-active">آمنة</span>
-              </div>
-              <div class="profile-security-row">
-                <span><b>تنزيل نسخة من بياناتي</b><small>ملف JSON يحتوي حالتك وبياناتك المحفوظة</small></span>
-                <button class="button button-outline profile-sec-btn" id="profile-export">تنزيل</button>
-              </div>
-            </div>
-          </article>
-        </div>
-
-        <div class="profile-footer-actions">
-          <button class="button button-danger" id="profile-signout" type="button">تسجيل الخروج <span>🚪</span></button>
-        </div>
-      </section>
+      
 
       <section class="page report-page" id="page-report" hidden>
         <div class="page-heading"><div><p class="eyebrow">ملخص جاهز للمشاركة</p><h1>تقرير النظام</h1><p class="muted">تقرير شامل يشرح انخفاض الأداء وسببه، ويمكن تنزيله PDF أو مشاركته مع شركة الصيانة.</p></div>
@@ -289,6 +200,14 @@
         </div>
       </section>
     </main>
+      <nav class="bottom-nav" aria-label="التنقل السريع">
+        <button class="bottom-nav-item" data-page="dashboard"><span class="bn-icon" aria-hidden="true">⌂</span>الرئيسية</button>
+        <button class="bottom-nav-item" data-page="history"><span class="bn-icon" aria-hidden="true">◷</span>السجل</button>
+        <button class="bottom-nav-item" data-page="reports"><span class="bn-icon" aria-hidden="true">✉</span>البلاغات</button>
+        <button class="bottom-nav-item" data-page="report"><span class="bn-icon" aria-hidden="true">▤</span>التقرير</button>
+        <button class="bottom-nav-item" data-page="settings"><span class="bn-icon" aria-hidden="true">⚙</span>حسابي</button>
+      </nav>
+
     <footer class="footer"><span>صُنع بعناية لنعطي الشمس حقها</span><a href="/privacy.html"><span class="public-copy-ar">سياسة الخصوصية</span><span class="public-copy-en" lang="en">Privacy Policy</span></a><span>© سياج <span id="footer-year"></span></span></footer>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

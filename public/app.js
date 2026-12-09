@@ -1144,9 +1144,10 @@ function openWizard(step = 0) {
 }
 function showPage(page) {
   if (!state.user && page !== 'auth') page = 'auth';
-  ['dashboard', 'wizard', 'history', 'reports', 'report', 'settings', 'auth', 'profile'].forEach((name) => { const section = el(`page-${name}`); if (section) section.hidden = name !== page; });
+  ['dashboard', 'wizard', 'history', 'reports', 'report', 'settings', 'auth'].forEach((name) => { const section = el(`page-${name}`); if (section) section.hidden = name !== page; });
   if (window.SiyajMotion) window.SiyajMotion.playPageTransition(el(`page-${page}`));
   document.querySelectorAll('.nav-link').forEach((button) => button.classList.toggle('active', button.dataset.page === page));
+  document.querySelectorAll('.bottom-nav-item').forEach((button) => button.classList.toggle('active', button.dataset.page === page));
   document.body.classList.remove('mobile-nav-open');
   document.body.classList.toggle('print-report', page === 'report');
   applyLanguage();
@@ -2163,33 +2164,6 @@ function renderHistory() {
   }));
   applyLanguage();
 }
-function renderProfile() {
-  const english = state.settings.language === 'en';
-  const account = currentAccount || {};
-  const locale = english ? 'en-OM' : 'ar-OM';
-  const joined = account.created_at ? new Date(account.created_at).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
-  const picture = account.picture || '/assets/logo.png';
-  const isDeveloper = account.role === 'developer';
-
-  const avatar = el('profile-avatar-img'); if (avatar) avatar.src = picture;
-  const avatarSmall = el('profile-avatar-small'); if (avatarSmall) avatarSmall.src = picture;
-  el('profile-name').textContent = account.name || account.username || account.email?.split('@')[0] || '—';
-  el('profile-role').textContent = isDeveloper ? (english ? 'Developer' : 'مطور') : (english ? 'User' : 'مستخدم');
-  el('profile-email').textContent = account.email || '—';
-  el('profile-phone').textContent = account.phone || '—';
-  const badge = el('profile-role-badge');
-  badge.textContent = isDeveloper ? (english ? 'Developer' : 'مطور') : (english ? 'User' : 'مستخدم');
-  badge.classList.toggle('is-developer', isDeveloper);
-  el('profile-joined').textContent = joined;
-
-  el('pref-notifications').checked = devicePushEnabled;
-  el('pref-notifications').disabled = devicePushBusy || !currentAccount;
-  el('pref-dark-mode').checked = !!state.settings.dark;
-  el('pref-email-reports').checked = !!state.settings.email_reports;
-  el('pref-language').value = state.settings.language || 'ar';
-
-  applyLanguage();
-}
 function renderSettings() {
   el('setting-notifications').checked = devicePushEnabled;
   el('setting-notifications').disabled = devicePushBusy || !currentAccount;
@@ -2197,7 +2171,21 @@ function renderSettings() {
   const cooldown = Number(appSettings?.dust_alert_cooldown_days);
   const deviceStatus = devicePushStateKnown ? (devicePushEnabled ? 'مفعّلة على هذا الجهاز' : 'غير مفعّلة على هذا الجهاز') : 'تعذر التحقق من تنبيهات هذا الجهاز.';
   el('notification-hint').textContent = `تنبيهات هذا الجهاز فقط · ${deviceStatus}${Number.isFinite(cooldown) ? ` · كل ${cooldown} يوماً كحد أقصى` : ''}`;
+  renderAccountCard();
   applyLanguage();
+}
+function renderAccountCard() {
+  const account = currentAccount || {};
+  const english = state.settings.language === 'en';
+  const locale = english ? 'en-OM' : 'ar-OM';
+  const isDeveloper = account.role === 'developer';
+  const avatar = el('account-avatar'); if (avatar) avatar.src = account.picture || '/assets/logo.png';
+  const name = el('account-name'); if (name) name.textContent = account.name || account.username || account.email?.split('@')[0] || '—';
+  const email = el('account-email'); if (email) email.textContent = account.email || '—';
+  const role = el('account-role');
+  if (role) { role.textContent = isDeveloper ? (english ? 'Developer' : 'مطور') : (english ? 'User' : 'مستخدم'); role.classList.toggle('is-developer', isDeveloper); }
+  const joined = el('account-joined');
+  if (joined) joined.textContent = account.created_at ? new Date(account.created_at).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
 }
 // ---------- البلاغات والشكاوى ----------
 const COMPLAINT_CATEGORIES = {
@@ -2715,7 +2703,7 @@ function playIntro() {
   }, INTRO_HOLD_MS);
 }
 function setupEvents() {
-  document.querySelectorAll('[data-page]').forEach((button) => button.addEventListener('click', () => { const page = button.dataset.page; showPage(page); if (page === 'history') renderHistory(); if (page === 'reports') renderReports(); if (page === 'report') renderSystemReport(); if (page === 'settings') { renderSettings(); refreshDevicePushState().catch(() => { devicePushStateKnown = false; renderSettings(); }); } if (page === 'auth') renderAuth(); if (page === 'profile') renderProfile(); }));
+  document.querySelectorAll('[data-page]').forEach((button) => button.addEventListener('click', () => { const page = button.dataset.page; showPage(page); if (page === 'history') renderHistory(); if (page === 'reports') renderReports(); if (page === 'report') renderSystemReport(); if (page === 'settings') { renderSettings(); refreshDevicePushState().catch(() => { devicePushStateKnown = false; renderSettings(); }); } if (page === 'auth') renderAuth(); }));
   el('mobile-menu').addEventListener('click', () => document.body.classList.toggle('mobile-nav-open'));
   el('language-toggle').addEventListener('click', () => {
     state.settings.language = state.settings.language === 'en' ? 'ar' : 'en'; persist();
@@ -2856,29 +2844,8 @@ function setupEvents() {
   el('report-print')?.addEventListener('click', downloadReport);
   el('report-share')?.addEventListener('click', shareReport);
   el('toast')?.addEventListener('click', () => { clearTimeout(toastTimer); el('toast').classList.remove('show'); });
-  el('profile-edit-btn')?.addEventListener('click', () => { showPage('settings'); renderSettings(); });
-  el('profile-export')?.addEventListener('click', () => {
-    const payload = { savedAt: new Date().toISOString(), state, attachments: media.map(({ id, category, name, type }) => ({ id, category, name, type })) };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-    const link = document.createElement('a'); link.href = url; link.download = 'siyaj-data.json'; link.click();
-    URL.revokeObjectURL(url); showToast('تم تنزيل نسخة البيانات.');
-  });
-  el('profile-signout')?.addEventListener('click', () => { el('logout-button')?.click(); });
-  el('pref-notifications')?.addEventListener('change', async () => {
-    const enable = el('pref-notifications').checked;
-    devicePushBusy = true; el('pref-notifications').disabled = true;
-    try {
-      if (enable) { await enablePushNotifications(); state.settings.notifications = true; persist(); }
-      else await disablePushNotifications();
-      showToast(enable ? 'تم تفعيل التنبيهات.' : 'تم إيقاف التنبيهات.');
-    } catch (error) {
-      await refreshDevicePushState().catch(() => { devicePushStateKnown = false; });
-      showToast(error.message || (enable ? 'تعذر تفعيل التنبيهات؛ تحقق من الإذن والاتصال بالخادم.' : 'تعذر إيقاف تنبيهات هذا الجهاز.'));
-    } finally { devicePushBusy = false; renderProfile(); }
-  });
-  el('pref-dark-mode')?.addEventListener('change', (e) => { state.settings.dark = e.target.checked; persist(); applyTheme(); renderDashboard(); });
-  el('pref-email-reports')?.addEventListener('change', (e) => { state.settings.email_reports = e.target.checked; persist(); });
-  el('pref-language')?.addEventListener('change', (e) => { state.settings.language = e.target.value === 'en' ? 'en' : 'ar'; persist(); renderDashboard(); renderCurrentStep(); renderHistory(); renderSettings(); renderAuth(); renderProfile(); applyLanguage(); });
+  el('export-account')?.addEventListener('click', () => el('export-data')?.click());
+  el('account-logout')?.addEventListener('click', () => el('logout-button')?.click());
 }
 function init() {
   state.user = null;
