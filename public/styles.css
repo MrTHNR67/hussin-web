@@ -2179,3 +2179,196 @@ input::placeholder, textarea::placeholder { color: #8AA396; }
 @media (prefers-reduced-transparency: reduce) {
   .panel, .trend-chip, .confirm-card, .metric-card, .bottom-nav, .toast { -webkit-backdrop-filter: none; backdrop-filter: none; background: #F7FBF9; }
 }
+
+
+/* ============================================================
+   Mockup alignment - clean light Siyaj Solar look
+   White cards on mint, solid green rail and buttons,
+   light editorial hero. Matches the shared design sheet.
+   ============================================================ */
+:root {
+  color-scheme: light;
+  --paper: #EAF3EF;
+  --white: #FFFFFF;
+  --ink: #0F4D3A;
+  --primary-ink: #0F4D3A;
+  --secondary-ink: #1B7F5C;
+  --sand: #DDEBE4;
+  --sand-light: #EEF5F1;
+  --orange: #2E7A8F;
+  --peach: #CFE5DD;
+  --muted: #5C7A70;
+  --line: #DCE8E1;
+  --shadow: 0 10px 30px rgba(15, 77, 58, .08);
+}
+
+/* Brand screens back to light. */
+.intro, .app-loading {
+  color-scheme: light;
+  --paper: #EAF3EF; --white: #FFFFFF; --ink: #0F4D3A; --primary-ink: #0F4D3A;
+  --secondary-ink: #1B7F5C; --sand: #DDEBE4; --sand-light: #EEF5F1;
+  --peach: #CFE5DD; --muted: #5C7A70; --line: #DCE8E1;
+  color: var(--ink);
+}
+.intro { background: radial-gradient(ellipse at 50% 48%, #F7FBF9 0%, #EAF3EF 52%, #DDEBE4 100%); }
+.intro-tagline { color: #0F4D3A; }
+.intro-caption { color: #6E8B81; }
+
+/* Clean white surfaces, soft shadow - no frosted dark fills. */
+.panel, .trend-ch-chip, .trend-chip, .confirm-card, .metric-card, .auth-card, .auth-tab,
+.setting-row, .history-row, .language-toggle {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 6px 24px rgba(15, 77, 58, .07);
+}
+.metric-card.ivory-card, .metric-card.peach-card, .metric-card.cream-card,
+.ivory-card, .peach-card, .cream-card { background: #FFFFFF; }
+.panel { box-shadow: 0 6px 24px rgba(15, 77, 58, .07); }
+
+/* Solid green actions like the sheet. */
+.button-primary, .auth-submit {
+  background: #0F4D3A;
+  color: #FFFFFF;
+  border: 0;
+  box-shadow: 0 8px 18px rgba(15, 77, 58, .22);
+}
+.button-primary:hover, .auth-submit:hover { background: #1B7F5C; box-shadow: 0 10px 22px rgba(15, 77, 58, .28); }
+
+/* Light editorial hero instead of the dark slab. */
+.welcome-row {
+  background:
+    radial-gradient(120% 160% at 100% 0%, rgba(225, 202, 166, .35), transparent 46%),
+    linear-gradient(135deg, #E3F0E9, #F4EEE6);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgba(15, 77, 58, .08);
+}
+.welcome-row h1 { color: #0F4D3A; }
+.welcome-row .eyebrow { color: #1B7F5C; }
+.welcome-row .muted { color: var(--muted); }
+.welcome-row .button-outline { border-color: rgba(15, 77, 58, .25); color: #0F4D3A; }
+.welcome-row .button-outline:hover { background: rgba(15, 77, 58, .07); }
+
+/* Form fields stay white. */
+input, select, textarea, .field-input, .setting-row select,
+#page-reports input, #page-reports select, #page-reports textarea,
+#dashboard-bill-month { background: #FFFFFF; color: var(--ink); border-color: var(--line); }
+
+/* Pills, chips and small icons in the green family. */
+.status-pill { background: #E3F0E9; color: #0F4D3A; }
+.status-pill i { background: #1B7F5C; }
+.status-pill.good { background: #DDEBE4; color: #285A4A; }
+.trend-chip-icon, .metric-icon, .maintenance-icon, .maintenance-empty-icon, .sun-disc { background: #E3F0E9; color: #0F4D3A; }
+.toast { background: #0F4D3A; color: #FFFFFF; }
+
+/* Rail: solid Siyaj green. */
+@media (min-width: 761px) {
+  .topbar {
+    background: linear-gradient(180deg, #0F4D3A 0%, #136048 60%, #0B3B2D 100%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .nav-link.active {
+    background: rgba(234, 243, 239, .16);
+    color: #FFFFFF;
+    box-shadow: inset 0 0 0 1px rgba(234, 243, 239, .22);
+  }
+}
+
+
+/* ============================================================
+   Real transparent Liquid Glass rail (iOS 26 style)
+   Floating glass column over the content, not a solid plank.
+   ============================================================ */
+@media (min-width: 761px) {
+  .app-shell { display: block; min-height: 100vh; }
+  .topbar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    z-index: 30;
+    width: 280px;
+    height: auto;
+    margin: 0;
+    padding: 26px 18px 20px;
+    gap: 16px;
+    /* Light green tint at ~40% opacity, not a solid fill. */
+    background: linear-gradient(165deg,
+      rgba(234, 243, 239, .46) 0%,
+      rgba(234, 243, 239, .32) 48%,
+      rgba(207, 229, 221, .40) 100%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%) brightness(1.04);
+    backdrop-filter: blur(30px) saturate(180%) brightness(1.04);
+    /* Thin, soft white border + glass highlights. */
+    border: 0;
+    border-inline-start: 1px solid rgba(255, 255, 255, .6);
+    box-shadow:
+      inset 1px 0 0 rgba(255, 255, 255, .4),
+      inset 0 1px 0 rgba(255, 255, 255, .3),
+      -18px 0 48px rgba(15, 77, 58, .07);
+    color: #0F4D3A;
+    transition: transform .55s cubic-bezier(.22, 1, .36, 1), opacity .4s ease;
+  }
+  .app-shell.rail-collapsed .topbar { transform: translateX(100%); opacity: .4; }
+  .app-shell.rail-collapsed { grid-template-columns: none; }
+  .page-wrap {
+    grid-column: auto;
+    grid-row: auto;
+    width: 100%;
+    margin: 0;
+    padding: 36px calc(280px + clamp(24px, 3.4vw, 48px)) 24px clamp(24px, 3.4vw, 48px);
+    transition: padding .55s cubic-bezier(.22, 1, .36, 1);
+  }
+  .app-shell.rail-collapsed .page-wrap { padding-inline-end: clamp(24px, 3.4vw, 48px); }
+  .footer { padding-inline-end: 280px; transition: padding .55s cubic-bezier(.22, 1, .36, 1); }
+  .app-shell.rail-collapsed .footer { padding-inline-end: 0; }
+
+  /* Readable dark-green text and icons on the light glass. */
+  .brand { color: #0F4D3A; }
+  .brand img { mix-blend-mode: multiply; filter: none; }
+  .topbar-location {
+    background: rgba(255, 255, 255, .52);
+    border-color: rgba(255, 255, 255, .75);
+    color: #0F4D3A;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
+  }
+  .nav-link { color: rgba(15, 77, 58, .74); }
+  .nav-link:hover { background: rgba(255, 255, 255, .42); color: #0F4D3A; }
+  .nav-link.active {
+    background: linear-gradient(135deg, rgba(15, 77, 58, .13), rgba(15, 77, 58, .07));
+    color: #0F4D3A;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 0 0 1px rgba(15, 77, 58, .12);
+  }
+  .language-toggle {
+    background: rgba(255, 255, 255, .52);
+    border-color: rgba(255, 255, 255, .75);
+    color: #0F4D3A;
+  }
+  .language-toggle:hover { background: rgba(255, 255, 255, .7); }
+  .rail-toggle {
+    background: rgba(255, 255, 255, .68);
+    border-color: rgba(255, 255, 255, .85);
+    color: #0F4D3A;
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 6px 18px rgba(15, 77, 58, .14);
+  }
+  .rail-toggle:hover { background: rgba(255, 255, 255, .85); }
+  .topbar .live-dot { background: #1B7F5C; box-shadow: 0 0 0 4px rgba(27, 127, 92, .16); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  /* Keep the rail see-through, but skip the heavy blur when the OS asks for less transparency. */
+  .topbar {
+    background: linear-gradient(165deg, rgba(234, 243, 239, .5), rgba(207, 229, 221, .45));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar, .page-wrap, .footer { transition: none; }
+}
