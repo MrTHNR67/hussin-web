@@ -1831,3 +1831,29 @@ input::placeholder, textarea::placeholder { color: #8C847B; }
   .topbar-location { background: rgba(37, 28, 45, .9); }
   .language-toggle { background: #251C2D; border-color: var(--line); }
 }
+
+
+/* ---------- Dark identity fixes: fields, logos, report surfaces, sun-disc ---------- */
+.field-input, .setting-row select, input:not([type="checkbox"]):not([type="range"]):not([type="radio"]),
+select, textarea {
+  background: #17101A;
+  border-color: var(--line);
+  color: var(--ink);
+}
+.setting-row select option, select option { background: #17101A; color: var(--ink); }
+.about-logo, .report-logo { background: #2F2438; color: var(--orange); }
+.report-highlight div { background: rgba(245, 236, 221, .07); }
+.report-advice .report-advice-note { background: rgba(245, 236, 221, .06); border-color: var(--line); color: var(--muted); }
+.report-sheet, .report-section { background: transparent; }
+.sun-disc { background: #2F2438; color: #C9A96F; }
+
+
+/* ---------- Dark identity fixes 2: icon chips, split card, complaint fields ---------- */
+.metric-icon, .recommendation-icon, .maintenance-icon, .maintenance-empty-icon { background: #2F2438; color: #E1CAA6; }
+.system-item { background: transparent; }
+.loss-split-card { background: #2A2033; border-color: var(--line); }
+#page-reports input, #page-reports select, #page-reports textarea { background: #17101A; border-color: var(--line); color: var(--ink); }
+
+
+/* ---------- Dark identity fixes 3 ---------- */
+.maintenance-panel .maintenance-icon, .maintenance-empty-state .maintenance-empty-icon, .status-panel .metric-icon { background: rgba(245, 236, 221, .08); }

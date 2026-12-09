@@ -55,7 +55,7 @@
 
     <main class="page-wrap">
       <section class="page dashboard-page" id="page-dashboard">
-        <div class="welcome-row"><div><p class="eyebrow" id="today-date"></p><h1>صباح الطاقة، <span id="user-name">يا صديق الشمس</span> <span class="sun-emoji">☀</span></h1><p class="muted">هذه لمحة سريعة عن أداء نظامك اليوم.</p></div><div class="welcome-actions"><button class="button button-outline" id="edit-data">تحديث بيانات النظام <span>↻</span></button><button class="button button-outline" id="load-demo-data">بيانات تجريبية</button></div></div>
+        <div class="welcome-row"><div><p class="eyebrow" id="today-date"></p><h1>صباح الطاقة، <span id="user-name">يا صديق الشمس</span></h1><p class="muted">هذه لمحة سريعة عن أداء نظامك اليوم.</p></div><div class="welcome-actions"><button class="button button-outline" id="edit-data">تحديث بيانات النظام <span>↻</span></button><button class="button button-outline" id="load-demo-data">بيانات تجريبية</button></div></div>
         <div class="trend-strip" id="trend-strip" hidden></div>
         <div id="weather-alert" class="weather-alert" hidden></div>
         <div class="dashboard-grid">
@@ -63,7 +63,7 @@
             <div class="panel-heading"><div><p class="eyebrow">حالة اليوم</p><h2 id="status-title">بانتظار بيانات نظامك</h2></div><span class="status-pill" id="status-pill"><i></i> ابدأ التحليل</span></div>
             <div class="status-content">
               <div class="gauge-wrap"><svg class="gauge" viewBox="0 0 240 150" role="img" aria-label="مؤشر الفقد التقديري"><path class="gauge-track" d="M 24 126 A 96 96 0 0 1 216 126"/><path class="gauge-value" id="gauge-value" d="M 24 126 A 96 96 0 0 1 216 126"/></svg><div class="gauge-label"><strong id="loss-percent">—%</strong><span>فقد تقديري</span></div><span class="gauge-temp" id="gauge-temp">—°</span></div>
-              <div class="status-copy"><span class="sun-disc">☀</span><h3 id="status-summary">نحتاج بعض التفاصيل أولاً</h3><p id="status-description">أدخل بيانات النظام وأرفق صورة أو مقطعاً للألواح للحصول على قراءة أوضح.</p><button class="button button-primary" id="start-setup">إعداد النظام <span>←</span></button></div>
+              <div class="status-copy"><span class="sun-disc" aria-hidden="true">✦</span><h3 id="status-summary">نحتاج بعض التفاصيل أولاً</h3><p id="status-description">أدخل بيانات النظام وأرفق صورة أو مقطعاً للألواح للحصول على قراءة أوضح.</p><button class="button button-primary" id="start-setup">إعداد النظام <span>←</span></button></div>
             </div>
             <div class="loss-breakdown" id="loss-breakdown" hidden>
               <b id="loss-breakdown-title">تفصيل الخسارة التقديرية</b>
@@ -98,7 +98,7 @@
       </section>
 
       <section class="page wizard-page" id="page-wizard" hidden>
-        <div class="wizard-intro"><p class="eyebrow">خطوة بسيطة نحو طاقة أفضل</p><h1>لنتعرّف على نظامك <span class="sun-emoji">☀</span></h1><p class="muted">أجب عن هذه الخطوات لتحصل سياج على صورة متكاملة عن ألواحك.</p></div>
+        <div class="wizard-intro"><p class="eyebrow">خطوة بسيطة نحو طاقة أفضل</p><h1>لنتعرّف على نظامك</h1><p class="muted">أجب عن هذه الخطوات لتحصل سياج على صورة متكاملة عن ألواحك.</p></div>
         <div class="wizard-layout">
           <aside class="step-sidebar"><div class="step-rail" id="step-rail"></div><div class="sidebar-note"><span>✦</span><p>بياناتك تحفظ على حسابك وتظهر عند تسجيل الدخول من أجهزتك.</p></div></aside>
           <article class="panel form-panel"><div class="form-top"><span class="step-kicker" id="step-kicker">الخطوة ١ من ٤</span><span class="save-indicator"><i></i> حفظ تلقائي</span></div>

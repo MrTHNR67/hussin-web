@@ -2058,7 +2058,7 @@ function renderDashboard(note = '') {
   if (hasLossEstimate(result)) {
     el('loss-percent').textContent = `${result.percent}%`;
     const valuePath = el('gauge-value'); const pathLength = 302; valuePath.style.strokeDashoffset = String(pathLength - pathLength * Math.min(100, result.percent) / 100);
-    valuePath.style.stroke = result.percent > 30 ? 'var(--orange)' : result.percent > 15 ? '#e9824b' : '#a79370';
+    valuePath.style.stroke = result.percent > 30 ? 'var(--orange)' : result.percent > 15 ? '#C9A96F' : '#74838A';
     el('metric-loss').textContent = `${result.lostKwh.toFixed(2)} kWh`;
     el('loss-caption').textContent = `${money(result.lostMoney)} تقريباً · ${result.priceBasis}`;
     el('status-title').textContent = result.percent >= 30 ? 'يحتاج إلى انتباه' : result.percent >= 15 ? 'مستوى متوسط' : 'أداء مطمئن';
