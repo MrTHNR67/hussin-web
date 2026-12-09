@@ -2054,3 +2054,128 @@ input::placeholder, textarea::placeholder { color: #8AA396; }
 /* ---------- Palette consolidation 2 ---------- */
 #dashboard-bill-month, .monthly-controls input { background: #FBFDFC; color: var(--ink); border-color: var(--line); }
 .analysis-note { color: var(--muted); }
+
+
+/* ============================================================
+   Liquid Glass - green identity
+   Translucent tinted glass, deep blur, specular edge light,
+   soft inner glow. Motion stays interruptible (transitions only).
+   ============================================================ */
+:root {
+  --glass-sheen: radial-gradient(130% 100% at 10% 0%, rgba(255, 255, 255, .78), rgba(255, 255, 255, 0) 46%);
+  --glass-fill: linear-gradient(150deg, rgba(255, 255, 255, .58) 0%, rgba(234, 243, 239, .34) 50%, rgba(255, 255, 255, .46) 100%);
+  --glass-stroke: rgba(255, 255, 255, .62);
+  --glass-inner: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -1px 0 rgba(15, 77, 58, .05);
+  --glass-drop: 0 14px 38px rgba(15, 77, 58, .12);
+}
+
+/* Frosted card material */
+.panel, .trend-chip, .confirm-card, .metric-card, .auth-tab, .language-toggle,
+.setting-row, .history-row, .bottom-nav, .toast {
+  background: var(--glass-sheen), var(--glass-fill);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid var(--glass-stroke);
+  box-shadow: var(--glass-inner), var(--glass-drop);
+}
+.metric-card { transition-property: transform, box-shadow, background-color; transition-duration: .22s; transition-timing-function: cubic-bezier(.16, 1, .3, 1); }
+.metric-card:hover { transform: translateY(-3px); box-shadow: var(--glass-inner), 0 18px 44px rgba(15, 77, 58, .16); }
+
+/* Liquid green button */
+.button-primary, .auth-submit {
+  background:
+    radial-gradient(120% 160% at 12% 0%, rgba(255, 255, 255, .30), transparent 44%),
+    linear-gradient(135deg, rgba(15, 77, 58, .94), rgba(27, 127, 92, .88));
+  border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .28),
+    inset 0 -3px 8px rgba(0, 0, 0, .16),
+    0 8px 20px rgba(15, 77, 58, .28);
+  transition-property: transform, box-shadow, background;
+  transition-duration: .18s;
+  transition-timing-function: cubic-bezier(.16, 1, .3, 1);
+}
+.button-primary:hover, .auth-submit:hover {
+  background:
+    radial-gradient(120% 160% at 12% 0%, rgba(255, 255, 255, .38), transparent 44%),
+    linear-gradient(135deg, rgba(20, 98, 73, .96), rgba(34, 150, 108, .92));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .34),
+    inset 0 -3px 8px rgba(0, 0, 0, .18),
+    0 12px 26px rgba(15, 77, 58, .32);
+}
+.button-primary:active, .auth-submit:active { transform: scale(.97); }
+
+/* Hero: liquid green glass slab */
+.welcome-row {
+  background:
+    radial-gradient(120% 200% at 92% 0%, rgba(46, 122, 143, .38), transparent 48%),
+    radial-gradient(90% 140% at 8% 100%, rgba(255, 255, 255, .12), transparent 46%),
+    linear-gradient(135deg, rgba(15, 77, 58, .92), rgba(19, 96, 72, .90) 55%, rgba(27, 127, 92, .86));
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, .18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .24),
+    inset 0 -2px 12px rgba(0, 0, 0, .10),
+    0 24px 60px rgba(15, 77, 58, .24);
+}
+
+/* Rail: deep glass column */
+@media (min-width: 761px) {
+  .topbar {
+    background:
+      radial-gradient(140% 90% at 100% 0%, rgba(255, 255, 255, .10), transparent 42%),
+      linear-gradient(180deg, rgba(15, 77, 58, .92) 0%, rgba(16, 82, 61, .90) 55%, rgba(11, 59, 45, .95) 100%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    backdrop-filter: blur(24px) saturate(140%);
+    box-shadow: inset 1px 0 0 rgba(255, 255, 255, .10);
+  }
+  .nav-link.active {
+    background:
+      radial-gradient(120% 150% at 10% 0%, rgba(255, 255, 255, .22), transparent 46%),
+      linear-gradient(135deg, rgba(46, 122, 143, .42), rgba(27, 127, 92, .34));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(234, 243, 239, .14);
+  }
+  .topbar-location {
+    background: rgba(255, 255, 255, .08);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-color: rgba(255, 255, 255, .16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+  }
+  .language-toggle {
+    background: rgba(255, 255, 255, .08);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-color: rgba(255, 255, 255, .18);
+  }
+}
+
+/* Mobile bottom bar: glass */
+@media (max-width: 760px) {
+  .bottom-nav {
+    background: linear-gradient(150deg, rgba(255, 255, 255, .72), rgba(234, 243, 239, .58));
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+  }
+  .bottom-nav-item.active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
+}
+
+/* Status pills and chips get the same glass edge */
+.status-pill {
+  background: linear-gradient(150deg, rgba(207, 229, 221, .85), rgba(230, 240, 235, .7));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+.trend-chip-icon, .metric-icon, .maintenance-icon, .maintenance-empty-icon, .sun-disc {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 2px 6px rgba(15, 77, 58, .10);
+}
+
+/* Keep glass honest when the user prefers reduced transparency or motion */
+@media (prefers-reduced-motion: reduce) {
+  .metric-card, .button-primary, .auth-submit { transition: none; }
+  .metric-card:hover { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .panel, .trend-chip, .confirm-card, .metric-card, .bottom-nav, .toast { -webkit-backdrop-filter: none; backdrop-filter: none; background: #F7FBF9; }
+}
