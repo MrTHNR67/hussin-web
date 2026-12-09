@@ -2372,3 +2372,28 @@ input, select, textarea, .field-input, .setting-row select,
 @media (prefers-reduced-motion: reduce) {
   .topbar, .page-wrap, .footer { transition: none; }
 }
+
+
+/* ---------- Hero background: solar-panel sunset scene ---------- */
+.welcome-row {
+  background-image:
+    linear-gradient(90deg, rgba(15, 77, 58, .82) 0%, rgba(15, 77, 58, .45) 52%, rgba(15, 77, 58, .18) 100%),
+    url('/assets/hero-wide.svg');
+  background-size: cover, cover;
+  background-position: center, center 62%;
+  background-repeat: no-repeat, no-repeat;
+  color: #F4EEE6;
+}
+.welcome-row h1 { color: #FFFFFF; }
+.welcome-row .eyebrow { color: #A8D8C4; }
+.welcome-row .muted { color: rgba(244, 238, 230, .78); }
+.welcome-row .button-outline { border-color: rgba(244, 238, 230, .4); color: #F4EEE6; }
+.welcome-row .button-outline:hover { background: rgba(244, 238, 230, .14); }
+@media (max-width: 760px) {
+  .welcome-row {
+    background-image:
+      linear-gradient(180deg, rgba(15, 77, 58, .72) 0%, rgba(15, 77, 58, .38) 60%, rgba(15, 77, 58, .20) 100%),
+      url('/assets/hero-tall.svg');
+    background-position: center, center 68%;
+  }
+}

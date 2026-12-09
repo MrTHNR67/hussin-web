@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="ألواح شمسية عند الغروب بين الجبال">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7FC3DE"/>
+      <stop offset=".42" stop-color="#B9E0EC"/>
+      <stop offset=".68" stop-color="#F2E5C4"/>
+      <stop offset="1" stop-color="#FBF2DC"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFF7DE" stop-opacity=".95"/>
+      <stop offset=".38" stop-color="#FFE9AE" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#FFE9AE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFFDF2" stop-opacity=".8"/>
+      <stop offset=".6" stop-color="#FFF7DE" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#FFF7DE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#86B273"/>
+      <stop offset="1" stop-color="#33543D"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2B5075"/>
+      <stop offset="1" stop-color="#12293F"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7EDD3" stop-opacity="0"/>
+      <stop offset="1" stop-color="#F7EDD3" stop-opacity=".55"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+
+  <!-- sun glow -->
+  <circle cx="960" cy="500" r="300" fill="url(#halo)"/>
+  <circle cx="960" cy="505" r="190" fill="url(#glow)"/>
+  <circle cx="960" cy="508" r="54" fill="#FBE28E"/>
+  <circle cx="960" cy="508" r="54" fill="none" stroke="#FFF6D8" stroke-opacity=".8" stroke-width="6"/>
+
+  <!-- clouds -->
+  <g fill="#FFFFFF" opacity=".55">
+    <ellipse cx="330" cy="300" rx="120" ry="26"/>
+    <ellipse cx="420" cy="285" rx="90" ry="22"/>
+    <ellipse cx="1280" cy="250" rx="140" ry="24"/>
+    <ellipse cx="1180" cy="270" rx="80" ry="18"/>
+    <ellipse cx="700" cy="470" rx="110" ry="20"/>
+  </g>
+
+  <!-- mountains: far to near -->
+  <path d="M0 560 L170 452 L330 548 L510 420 L700 552 L860 462 L1040 566 L1220 470 L1400 560 L1600 478 L1600 720 L0 720 Z" fill="#A9C6C0" opacity=".75"/>
+  <path d="M0 620 L210 520 L430 612 L650 500 L870 618 L1090 522 L1310 620 L1600 530 L1600 780 L0 780 Z" fill="#7CA096" opacity=".85"/>
+  <rect x="0" y="640" width="1600" height="160" fill="url(#mist)"/>
+  <path d="M0 690 L260 596 L520 682 L780 588 L1040 690 L1300 606 L1600 690 L1600 830 L0 830 Z" fill="#557A64"/>
+
+  <!-- field -->
+  <path d="M0 726 Q 800 688 1600 726 L1600 900 L0 900 Z" fill="url(#field)"/>
+
+  <!-- solar array -->
+  <g>
+    <!-- panel surface -->
+    <polygon points="560,700 1210,595 1450,700 800,805" fill="url(#panel)" stroke="#0C1E30" stroke-width="4"/>
+    <g clip-path="url(#arrayClip)" stroke="#7FA6C4" stroke-opacity=".55" stroke-width="2.5">
+      <line x1="560" y1="700" x2="800" y2="805"/>
+      <line x1="668" y1="683" x2="908" y2="788"/>
+      <line x1="776" y1="665" x2="1016" y2="770"/>
+      <line x1="884" y1="648" x2="1124" y2="753"/>
+      <line x1="992" y1="630" x2="1232" y2="735"/>
+      <line x1="1100" y1="613" x2="1340" y2="718"/>
+      <line x1="1210" y1="595" x2="1450" y2="700"/>
+      <line x1="560" y1="700" x2="1210" y2="595"/>
+      <line x1="600" y1="718" x2="1250" y2="613"/>
+      <line x1="640" y1="736" x2="1290" y2="631"/>
+      <line x1="680" y1="754" x2="1330" y2="649"/>
+      <line x1="720" y1="772" x2="1370" y2="667"/>
+      <line x1="760" y1="790" x2="1410" y2="685"/>
+    </g>
+    <clipPath id="arrayClip">
+      <polygon points="560,700 1210,595 1450,700 800,805"/>
+    </clipPath>
+    <!-- frame edge -->
+    <polyline points="800,805 1450,700" fill="none" stroke="#26343F" stroke-width="8"/>
+    <!-- supports -->
+    <g stroke="#3E5F49" stroke-width="12" stroke-linecap="round">
+      <line x1="780" y1="800" x2="780" y2="860"/>
+      <line x1="1010" y1="762" x2="1010" y2="858"/>
+      <line x1="1240" y1="724" x2="1240" y2="856"/>
+      <line x1="1430" y1="700" x2="1430" y2="852"/>
+    </g>
+    <g stroke="#33513E" stroke-width="6" stroke-linecap="round">
+      <line x1="780" y1="828" x2="1010" y2="795"/>
+      <line x1="1010" y1="795" x2="1240" y2="762"/>
+      <line x1="1240" y1="762" x2="1430" y2="735"/>
+    </g>
+  </g>
+
+  <!-- foreground plants -->
+  <g fill="#2F5238">
+    <path d="M0 852 Q 90 812 200 846 T 430 844 T 660 850 T 890 842 T 1120 850 T 1350 842 T 1600 850 L1600 900 L0 900 Z"/>
+  </g>
+  <g fill="#3E6B47" opacity=".9">
+    <ellipse cx="140" cy="860" rx="90" ry="28"/>
+    <ellipse cx="420" cy="866" rx="110" ry="26"/>
+    <ellipse cx="760" cy="860" rx="90" ry="24"/>
+    <ellipse cx="1150" cy="864" rx="120" ry="28"/>
+    <ellipse cx="1480" cy="858" rx="100" ry="26"/>
+  </g>
+</svg>
