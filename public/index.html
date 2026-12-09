@@ -46,6 +46,7 @@
         <button class="nav-link" data-page="reports">البلاغات والشكاوى</button>
         <button class="nav-link" data-page="report">تقرير النظام</button>
         <button class="nav-link" data-page="settings">الإعدادات</button>
+        <button class="nav-link" data-page="profile">الملف الشخصي</button>
       </nav>
       <button class="nav-link auth-nav" id="auth-nav" data-page="auth">تسجيل الدخول</button>
       <button class="language-toggle" id="language-toggle" type="button" aria-label="Change language">EN</button>
@@ -145,6 +146,126 @@
             <div class="panel-heading"><div><p class="eyebrow">سجلك</p><h2>بلاغاتي السابقة</h2></div><span class="small-spark">▤</span></div>
             <div id="complaint-history"></div>
           </article>
+        </div>
+      </section>
+
+      <section class="page profile-page" id="page-profile" hidden>
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">حسابك في سياج</p>
+            <h1>الملف الشخصي</h1>
+            <p class="muted">إدارة بيانات حسابك، نظامك الشمسي، وتفضيلاتك.</p>
+          </div>
+          <div class="profile-avatar-ring">
+            <img class="profile-avatar" id="profile-avatar-img" src="/assets/logo.png" alt="صورة الملف الشخصي" role="img" aria-label="صورة الملف الشخصي">
+            <div class="profile-status-dot" id="profile-status-dot" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="profile-grid">
+          <article class="panel profile-card">
+            <div class="profile-card-head">
+              <div class="profile-identity">
+                <img class="profile-avatar-small" id="profile-avatar-small" src="/assets/logo.png" alt="">
+                <div>
+                  <h2 id="profile-name">—</h2>
+                  <p class="profile-role" id="profile-role">—</p>
+                </div>
+              </div>
+              <button class="button button-outline profile-edit-btn" id="profile-edit-btn" aria-label="تعديل الملف الشخصي">تعديل</button>
+            </div>
+            <div class="profile-meta-grid">
+              <div class="profile-meta-item">
+                <span class="profile-meta-label">البريد الإلكتروني</span>
+                <span class="profile-meta-value" id="profile-email">—</span>
+              </div>
+              <div class="profile-meta-item">
+                <span class="profile-meta-label">رقم الهاتف</span>
+                <span class="profile-meta-value" id="profile-phone">—</span>
+              </div>
+              <div class="profile-meta-item">
+                <span class="profile-meta-label">الدور</span>
+                <span class="profile-meta-value profile-role-badge" id="profile-role-badge">مستخدم</span>
+              </div>
+              <div class="profile-meta-item">
+                <span class="profile-meta-label">تاريخ الانضمام</span>
+                <span class="profile-meta-value" id="profile-joined">—</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel profile-system-card">
+            <h2>نظامك الشمسي</h2>
+            <div class="profile-stat-grid">
+              <div class="profile-stat">
+                <span class="profile-stat-value" id="profile-systems">0</span>
+                <span class="profile-stat-label">نظام مضاف</span>
+              </div>
+              <div class="profile-stat">
+                <span class="profile-stat-value" id="profile-panels">0</span>
+                <span class="profile-stat-label">لوح شمسي</span>
+              </div>
+              <div class="profile-stat">
+                <span class="profile-stat-value" id="profile-reports">0</span>
+                <span class="profile-stat-label">تقرير صدر</span>
+              </div>
+              <div class="profile-stat">
+                <span class="profile-stat-value" id="profile-last-analysis">—</span>
+                <span class="profile-stat-label">آخر تحليل</span>
+              </div>
+            </div>
+            <div class="profile-system-actions">
+              <button class="button button-primary" id="profile-add-system" type="button">إضافة نظام شمسي <span>+</span></button>
+              <button class="button button-outline" id="profile-edit-system" type="button">تعديل بيانات النظام</button>
+            </div>
+          </article>
+
+          <article class="panel profile-prefs-card">
+            <h2>التفضيلات</h2>
+            <div class="profile-pref-list">
+              <label class="profile-pref-row">
+                <span><b>التنبيهات الفورية</b><small>تلقي تنبيهات الغبار والرياح والحرارة</small></span>
+                <input type="checkbox" id="pref-notifications" class="profile-toggle">
+              </label>
+              <label class="profile-pref-row">
+                <span><b>الوضع الليلي</b><small>تبديل السمة بين الفاتح والداكن</small></span>
+                <input type="checkbox" id="pref-dark-mode" class="profile-toggle">
+              </label>
+              <label class="profile-pref-row">
+                <span><b>تقارير البريد الإلكتروني</b><small>إرسال ملخص أسبوعي لأداء النظام</small></span>
+                <input type="checkbox" id="pref-email-reports" class="profile-toggle">
+              </label>
+              <label class="profile-pref-row">
+                <span><b>اللغة</b><small>العربية / English</small></span>
+                <select id="pref-language" class="profile-select">
+                  <option value="ar">العربية</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+            </div>
+          </article>
+
+          <article class="panel profile-security-card">
+            <h2>الأمان</h2>
+            <div class="profile-security-list">
+              <div class="profile-security-row">
+                <span><b>تغيير كلمة المرور</b><small>تحديث كلمة مرور حسابك</small></span>
+                <button class="button button-outline profile-sec-btn" id="profile-change-password">تغيير</button>
+              </div>
+              <div class="profile-security-row">
+                <span><b>جلسة نشطة</b><small>현재 الجلسة محفوظة في ملف ارتباط آمن (HttpOnly)</small></span>
+                <span class="profile-security-badge profile-sec-active">آمنة</span>
+              </div>
+              <div class="profile-security-row">
+                <span><b>تسجيل الخروج من جميع الأجهزة</b><small>إنهاء جميع الجلسات المفتوحة</small></span>
+                <button class="button button-danger profile-sec-btn" id="profile-signout-all">تسجيل الخروج من الجميع</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="profile-footer-actions">
+          <button class="button button-danger" id="profile-signout" type="button">تسجيل الخروج <span>🚪</span></button>
         </div>
       </section>
 
