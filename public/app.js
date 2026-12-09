@@ -1169,6 +1169,7 @@ function showPage(page) {
   if (window.SiyajMotion) window.SiyajMotion.playPageTransition(el(`page-${page}`));
   document.querySelectorAll('.nav-link').forEach((button) => button.classList.toggle('active', button.dataset.page === page));
   document.querySelectorAll('.bottom-nav-item').forEach((button) => button.classList.toggle('active', button.dataset.page === page));
+  const railToggle = el('rail-toggle'); if (railToggle) railToggle.hidden = page === 'auth';
   document.body.classList.remove('mobile-nav-open');
   document.body.classList.toggle('print-report', page === 'report');
   applyLanguage();
@@ -2749,6 +2750,17 @@ function playIntro() {
 function setupEvents() {
   document.querySelectorAll('[data-page]').forEach((button) => button.addEventListener('click', () => { const page = button.dataset.page; showPage(page); if (page === 'history') renderHistory(); if (page === 'reports') renderReports(); if (page === 'report') renderSystemReport(); if (page === 'settings') { renderSettings(); refreshDevicePushState().catch(() => { devicePushStateKnown = false; renderSettings(); }); } if (page === 'auth') renderAuth(); }));
   el('mobile-menu').addEventListener('click', () => document.body.classList.toggle('mobile-nav-open'));
+  const railToggle = el('rail-toggle');
+  const applyRail = (collapsed) => {
+    el('app-shell').classList.toggle('rail-collapsed', collapsed);
+    if (railToggle) { railToggle.setAttribute('aria-expanded', String(!collapsed)); railToggle.textContent = collapsed ? '‹' : '›'; }
+  };
+  applyRail(localStorage.getItem('siyaj.railCollapsed') === '1');
+  railToggle?.addEventListener('click', () => {
+    const next = !el('app-shell').classList.contains('rail-collapsed');
+    applyRail(next);
+    localStorage.setItem('siyaj.railCollapsed', next ? '1' : '0');
+  });
   el('language-toggle').addEventListener('click', () => {
     state.settings.language = state.settings.language === 'en' ? 'ar' : 'en'; persist();
     renderDashboard(); renderCurrentStep(); renderHistory(); renderSettings(); renderAuth(); renderGoogleButtons(); showToast(state.settings.language === 'en' ? 'Language changed to English.' : 'تم تغيير اللغة إلى العربية.');

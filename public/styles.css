@@ -1592,3 +1592,42 @@ html[lang="ar"] .public-copy-en, html[lang="en"] .public-copy-ar { display: none
 .metric-card { border-radius: 20px; }
 .status-pill { border-radius: 999px; }
 .page-heading h1 { font-size: clamp(28px, 3.6vw, 42px); }
+
+
+/* ---------- Collapsible command rail (slow, soft motion) ---------- */
+.rail-toggle { display: none; }
+@media (min-width: 761px) {
+  .app-shell { transition: grid-template-columns .55s cubic-bezier(.22, 1, .36, 1); }
+  .app-shell.rail-collapsed { grid-template-columns: minmax(0, 1fr) 0px; }
+  .topbar {
+    min-width: 0;
+    overflow: hidden;
+    transition: opacity .38s ease, transform .55s cubic-bezier(.22, 1, .36, 1), padding .55s cubic-bezier(.22, 1, .36, 1);
+  }
+  .app-shell.rail-collapsed .topbar { opacity: 0; transform: translateX(28px); pointer-events: none; padding-inline: 0; }
+  .rail-toggle {
+    position: fixed;
+    top: 28px;
+    inset-inline-end: 262px;
+    z-index: 45;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 50%;
+    background: #2c251c;
+    color: #f4ead8;
+    font-size: 16px;
+    line-height: 1;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+    transition: inset-inline-end .55s cubic-bezier(.22, 1, .36, 1), transform .2s ease, background .2s ease;
+  }
+  .rail-toggle:hover { background: #3a3126; transform: scale(1.08); }
+  .rail-toggle:active { transform: scale(.94); }
+  .app-shell.rail-collapsed .rail-toggle { inset-inline-end: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell, .topbar, .rail-toggle { transition: none; }
+  .app-shell.rail-collapsed .topbar { transform: none; }
+}
