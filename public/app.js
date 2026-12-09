@@ -2168,19 +2168,29 @@ function renderProfile() {
   const account = currentAccount || {};
   const locale = english ? 'en-OM' : 'ar-OM';
   const joined = account.created_at ? new Date(account.created_at).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+  const picture = account.picture || '/assets/logo.png';
+  const isDeveloper = account.role === 'developer';
 
-  el('profile-name').textContent = account.username || account.email?.split('@')[0] || '—';
-  el('profile-role').textContent = account.role === 'developer' ? (english ? 'Developer' : 'مطور') : (english ? 'User' : 'مستخدم');
+  const avatar = el('profile-avatar-img'); if (avatar) avatar.src = picture;
+  const avatarSmall = el('profile-avatar-small'); if (avatarSmall) avatarSmall.src = picture;
+  el('profile-name').textContent = account.name || account.username || account.email?.split('@')[0] || '—';
+  el('profile-role').textContent = isDeveloper ? (english ? 'Developer' : 'مطور') : (english ? 'User' : 'مستخدم');
   el('profile-email').textContent = account.email || '—';
   el('profile-phone').textContent = account.phone || '—';
-  el('profile-role-badge').textContent = account.role === 'developer' ? (english ? 'Developer' : 'مطور') : (english ? 'User' : 'مستخدم');
+  const badge = el('profile-role-badge');
+  badge.textContent = isDeveloper ? (english ? 'Developer' : 'مطور') : (english ? 'User' : 'مستخدم');
+  badge.classList.toggle('is-developer', isDeveloper);
   el('profile-joined').textContent = joined;
 
-  const stats = state.system_stats || {};
-  el('profile-systems').textContent = stats.systems_count || 0;
-  el('profile-panels').textContent = stats.panels_count || 0;
-  el('profile-reports').textContent = stats.reports_count || 0;
-  el('profile-last-analysis').textContent = stats.last_analysis_at ? new Date(stats.last_analysis_at).toLocaleDateString(locale) : '—';
+  // Real counters from the saved state, never placeholders.
+  const panels = Number(state.form?.panels) || 0;
+  const powerW = Number(state.form?.power) || 0;
+  const reports = state.history?.length || 0;
+  const newest = (state.history || []).reduce((latest, item) => (!latest || Date.parse(item.createdAt) > Date.parse(latest) ? item.createdAt : latest), '');
+  el('profile-systems').textContent = state.onboarded ? (powerW ? `${(powerW / 1000).toFixed(1)}kW` : '1') : '0';
+  el('profile-panels').textContent = panels;
+  el('profile-reports').textContent = reports;
+  el('profile-last-analysis').textContent = newest ? new Date(newest).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : '—';
 
   el('pref-notifications').checked = devicePushEnabled;
   el('pref-notifications').disabled = devicePushBusy || !currentAccount;
@@ -2856,13 +2866,28 @@ function setupEvents() {
   el('report-print')?.addEventListener('click', downloadReport);
   el('report-share')?.addEventListener('click', shareReport);
   el('toast')?.addEventListener('click', () => { clearTimeout(toastTimer); el('toast').classList.remove('show'); });
-  el('profile-edit-btn')?.addEventListener('click', () => { showToast('سيظهر نموذج تعديل الملف الشخصي قريباً.'); });
-  el('profile-add-system')?.addEventListener('click', () => { openWizard(0); showPage('dashboard'); });
-  el('profile-edit-system')?.addEventListener('click', () => { openWizard(0); showPage('dashboard'); });
-  el('profile-change-password')?.addEventListener('click', () => { showToast('تغيير كلمة المرور سيتم عبر إعدادات الحساب قريباً.'); });
-  el('profile-signout-all')?.addEventListener('click', async () => { try { await authenticatedFetch('/api/auth/logout-all', { method: 'POST' }); } catch { /* local fallback */ } await signOut(); showToast('تم تسجيل الخروج من جميع الجلسات.'); });
-  el('profile-signout')?.addEventListener('click', async () => { await signOut(); showToast('تم تسجيل الخروج.'); });
-  el('pref-notifications')?.addEventListener('change', (e) => { devicePushEnabled = e.target.checked; showToast(e.target.checked ? 'تم تفعيل التنبيهات.' : 'تم إيقاف التنبيهات.'); });
+  el('profile-edit-btn')?.addEventListener('click', () => { showPage('settings'); renderSettings(); });
+  el('profile-add-system')?.addEventListener('click', () => { openWizard(0); });
+  el('profile-edit-system')?.addEventListener('click', () => { openWizard(0); });
+  el('profile-export')?.addEventListener('click', () => {
+    const payload = { savedAt: new Date().toISOString(), state, attachments: media.map(({ id, category, name, type }) => ({ id, category, name, type })) };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a'); link.href = url; link.download = 'siyaj-data.json'; link.click();
+    URL.revokeObjectURL(url); showToast('تم تنزيل نسخة البيانات.');
+  });
+  el('profile-signout')?.addEventListener('click', () => { el('logout-button')?.click(); });
+  el('pref-notifications')?.addEventListener('change', async () => {
+    const enable = el('pref-notifications').checked;
+    devicePushBusy = true; el('pref-notifications').disabled = true;
+    try {
+      if (enable) { await enablePushNotifications(); state.settings.notifications = true; persist(); }
+      else await disablePushNotifications();
+      showToast(enable ? 'تم تفعيل التنبيهات.' : 'تم إيقاف التنبيهات.');
+    } catch (error) {
+      await refreshDevicePushState().catch(() => { devicePushStateKnown = false; });
+      showToast(error.message || (enable ? 'تعذر تفعيل التنبيهات؛ تحقق من الإذن والاتصال بالخادم.' : 'تعذر إيقاف تنبيهات هذا الجهاز.'));
+    } finally { devicePushBusy = false; renderProfile(); }
+  });
   el('pref-dark-mode')?.addEventListener('change', (e) => { state.settings.dark = e.target.checked; persist(); applyTheme(); renderDashboard(); });
   el('pref-email-reports')?.addEventListener('change', (e) => { state.settings.email_reports = e.target.checked; persist(); });
   el('pref-language')?.addEventListener('change', (e) => { state.settings.language = e.target.value === 'en' ? 'en' : 'ar'; persist(); renderDashboard(); renderCurrentStep(); renderHistory(); renderSettings(); renderAuth(); renderProfile(); applyLanguage(); });
