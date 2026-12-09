@@ -683,6 +683,8 @@ function renderMaintenance() {
   }
   if (!status) {
     container.innerHTML = `<div class="maintenance-empty-state"><div class="maintenance-empty-icon">📅</div><p>${english ? 'No maintenance date is saved yet. Add the date of your last maintenance in the system details so we can schedule the next one and count the days for you.' : 'لم يُسجَّل تاريخ آخر صيانة بعد. أضف تاريخ آخر صيانة من «تحديث بيانات النظام» لنحسب لك موعد الصيانة القادمة والوقت المتبقي كل يوم.'}</p></div>`;
+    const emptyAdvice = smartCleaningAdvice(english);
+    container.insertAdjacentHTML('beforeend', `<p class="maintenance-smart ${emptyAdvice.tone}"><span aria-hidden="true">✦</span> ${escapeHtml(emptyAdvice.text)}</p>`);
     return;
   }
   const lastLabel = maintenanceDateLabel(status.last, locale);
@@ -730,6 +732,18 @@ function renderMaintenance() {
     <p class="maintenance-note"><span class="maintenance-note-icon">${status.overdue ? '⚠️' : status.dueSoon ? '⏰' : 'ℹ️'}</span>${escapeHtml(note)}</p>`;
   const barFill = container.querySelector('.maintenance-bar i');
   if (barFill) barFill.style.width = `${status.progressPercent}%`;
+  const advice = smartCleaningAdvice(english);
+  container.insertAdjacentHTML('beforeend', `<p class="maintenance-smart ${advice.tone}"><span aria-hidden="true">✦</span> ${escapeHtml(advice.text)}</p>`);
+}
+function smartCleaningAdvice(english) {
+  const rainProb = Math.max(0, ...(state.weather?.daily?.precipitation_probability_max || []).slice(0, 2).map(Number).filter((value) => Number.isFinite(value)));
+  const dust = Number(state.form.airDustPercent);
+  const cleanedAt = Date.parse(state.lastCleanedAt || '');
+  const daysSinceClean = Number.isFinite(cleanedAt) ? Math.floor((Date.now() - cleanedAt) / 86400000) : null;
+  if (rainProb >= 50) return { tone: 'wait', text: english ? `Rain is likely (${Math.round(rainProb)}%) within two days - postpone cleaning until after it passes.` : `أمطار محتملة (${Math.round(rainProb)}%) خلال يومين — أجّل التنظيف حتى بعدها.` };
+  if (Number.isFinite(dust) && state.form.airDustPercent !== '' && dust >= 40) return { tone: 'now', text: english ? `Airborne dust is high (${Math.round(dust)}%) - cleaning is recommended now.` : `الغبار الجوي مرتفع (${Math.round(dust)}%) — التنظيف موصى به الآن.` };
+  if (daysSinceClean !== null && daysSinceClean >= 45) return { tone: 'now', text: english ? `${daysSinceClean} days since the last cleaning - a clean is recommended.` : `مضى ${daysSinceClean} يوماً منذ آخر تنظيف — يُنصح بالتنظيف.` };
+  return { tone: 'ok', text: english ? 'Conditions are fine - no urgent cleaning needed.' : 'الظروف جيدة — لا حاجة عاجلة للتنظيف.' };
 }
 
 function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]); }

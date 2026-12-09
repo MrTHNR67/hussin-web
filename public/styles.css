@@ -1486,3 +1486,23 @@ html[lang="ar"] .public-copy-en, html[lang="en"] .public-copy-ar { display: none
 .trend-chip.worse b { color: #ad5034; }
 @media (max-width: 760px) { .trend-strip { flex-direction: column; } .trend-chip { min-width: 0; } }
 @media (prefers-reduced-motion: reduce) { .trend-chip { animation: none; } }
+
+
+/* ---------- Maintenance: smart cleaning advice ---------- */
+.maintenance-smart {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--sand-light);
+  color: var(--secondary-ink);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.maintenance-smart span { flex: 0 0 auto; color: var(--orange); }
+.maintenance-smart.now { border-color: #efc4a8; background: #fbebdf; color: #80533f; }
+.maintenance-smart.wait { border-color: #cfd8e6; background: #eaf0f7; color: #44566e; }
+.maintenance-smart.ok { color: var(--muted); }
